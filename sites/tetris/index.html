@@ -12,7 +12,7 @@
       content="NEON FALL — original neon puzzle. Marathon, Sprint, Ultra and guided practice."
     />
     <title>NEON FALL / 2</title>
-    <script type="module" crossorigin src="./assets/index-BV7kly1Z.js"></script>
+    <script type="module" crossorigin src="./assets/index-DlNDGhCv.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-N0wkBAMF.css">
   </head>
   <body>
@@ -46,6 +46,42 @@
         <p class="info">
           BIG BANGの記録は端末内に別保存します。従来の履歴JSONには含まれません。
         </p>
+      </section>
+      <section id="chaos" class="screen" hidden>
+        <button class="back quiet" data-page="modes">← 基本モード</button>
+        <div class="eyebrow">ANOMALIES RISING</div>
+        <h2>カオスモード</h2>
+        <p class="info">
+          標準7種＋5マスの異形28種。7グループを1巡ずつ出し、異変レベルが高いほど異形が混ざります。ゲームオーバーまで続くエンドレス。速度は10ライン、異変は15ラインごとに上昇（ONの場合）。回転は左右のみ。
+        </p>
+        <div class="tower-select chaos-select">
+          <label
+            >開始速度レベル
+            <select id="chaosStartSpeed"></select></label
+          ><label
+            >速度レベルの上昇
+            <select id="chaosSpeedRise">
+              <option value="on">ON</option>
+              <option value="off">OFF</option>
+            </select></label
+          ><label
+            >開始異変レベル
+            <select id="chaosStartChaos"></select></label
+          ><label
+            >異変レベルの上昇
+            <select id="chaosChaosRise">
+              <option value="on">ON</option>
+              <option value="off">OFF</option>
+            </select></label
+          ><button id="chaosStart" class="primary">START →</button>
+        </div>
+        <p class="info">
+          選んだ設定は端末内に保存され、次回の初期値になります。
+        </p>
+        <p id="chaosBest" class="info" role="status"></p>
+        <h3>CHAOS HIGH SCORES（設定の組み合わせ別）</h3>
+        <ol id="chaosRecords" class="info"></ol>
+        <p id="chaosRecordsEmpty" class="info">まだ記録がありません。</p>
       </section>
       <section id="tower" class="screen" hidden>
         <button class="back quiet" data-page="modes">← 基本モード</button>
@@ -239,7 +275,7 @@
           <dd>
             MARATHONは150ライン、SPRINTは40ライン、ULTRAは180秒。ENDLESSは5ラインごとに加速し固定猶予も短縮。TETRI
             TOWERは全50階。BIG
-            BANGは固定パズルの連続スコアアタック（HOLD禁止）。CUSTOMはフリー・回転・全消し練習とカスタムルール。
+            BANGは固定パズルの連続スコアアタック（HOLD禁止）。カオスモードは5マスの異形ミノが混ざるエンドレス（10ラインごとに速度、15ラインごとに異変レベル上昇）。CUSTOMはフリー・回転・全消し練習とカスタムルール。
           </dd>
           <dt>05 — ボーナスと暫定仕様</dt>
           <dd>
@@ -285,7 +321,11 @@
                 <span>LINES</span><strong id="lines">0</strong>
               </div>
               <div class="stat" id="levelStat">
-                <span>LEVEL</span><strong id="level">1</strong>
+                <span id="levelLabel">LEVEL</span><strong id="level">1</strong>
+              </div>
+              <div class="stat" id="chaosStat" hidden>
+                <span>異変 LV</span
+                ><strong class="accent" id="chaosLevel">1</strong>
               </div>
             </div>
             <div id="detailStats" class="panel info"></div>
