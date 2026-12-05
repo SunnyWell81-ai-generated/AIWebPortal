@@ -1497,9 +1497,8 @@ button.primary,.primary {
   position:relative;
   flex-shrink:0;
   border-radius:12px;
-  transition:transform .2s,filter .2s;
-  animation:deal-in .35s both;
-  animation-delay:calc(min(var(--card-index),12) * 20ms)
+  transition:transform calc(.2s * var(--motion-scale, 1)),filter calc(.2s * var(--motion-scale, 1))
+
 }
 .hand-card .card-face {
   width:96px;
@@ -1623,7 +1622,7 @@ button.primary,.primary {
   background:var(--accent-soft);
   border-color:var(--accent);
   color:var(--accent);
-  animation:uno-pulse 1.6s infinite
+  animation:uno-pulse calc(1.6s * var(--motion-scale, 1)) infinite
 }
 .uno-button.declared {
   font-size:10px;
@@ -1802,7 +1801,7 @@ button.primary,.primary {
   height:4px;
   border-radius:50%;
   background:var(--accent);
-  animation:thinking 1.2s infinite
+  animation:thinking calc(1.2s * var(--motion-scale, 1)) infinite
 }
 .thinking i:nth-child(2) {
   animation-delay:.15s
@@ -1825,7 +1824,7 @@ button.primary,.primary {
   padding-bottom:max(24px,env(safe-area-inset-bottom));
   overflow-y:auto;
   overscroll-behavior:contain;
-  animation:fade-in .2s
+  animation:fade-in calc(.2s * var(--motion-scale, 1))
 }
 .dialog {
   position:relative;
@@ -1839,7 +1838,7 @@ button.primary,.primary {
   max-height:calc(100dvh - 48px);
   overflow-y:auto;
   scrollbar-width:thin;
-  animation:dialog-in .25s
+  animation:dialog-in calc(.25s * var(--motion-scale, 1))
 }
 .dialog h2 {
   font-size:23px;
@@ -2064,7 +2063,7 @@ button.primary,.primary {
   display:flex;
   align-items:center;
   justify-content:center;
-  animation:winner-in .7s
+  animation:winner-in calc(.7s * var(--motion-scale, 1))
 }
 .victory-art>span:last-child {
   align-self:flex-end;
@@ -2137,16 +2136,6 @@ button.primary,.primary {
 }
 .skip-link:focus {
   top:10px
-}
-@keyframes deal-in {
-  from {
-    opacity:0;
-    translate:0 15px
-  }
-  to {
-    opacity:1;
-    translate:0 0
-  }
 }
 @keyframes fade-in {
   from {
@@ -3682,7 +3671,7 @@ body {
   }
 }
 
-/* Explicit group selection preserves single-tap play outside this mode. */
+/* Group selection opens from the first playable card. */
 .batch-toolbar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   margin: 0 0 12px; color: var(--muted); font-size: 10px;
@@ -3703,12 +3692,6 @@ body {
   .batch-actions { width: 100%; justify-content: flex-end; }
   .batch-toolbar .secondary { min-height: 42px; }
 }
-.batch-start-button {
-  min-height: 30px; padding: 5px 10px; border: 1px solid var(--line);
-  border-radius: 7px; font-size: 10px; background: var(--surface); white-space: nowrap;
-}
-.batch-start-button:hover { border-color: var(--accent); color: var(--accent); }
-.hand-scroll:has(.batch-selected) { padding-top: 24px; }
 @media(max-width: 700px) {
   .hand-card .card-face { width: 80px; height: 117px; }
   .hand-card .card-symbol { font-size: 52px; }
@@ -3716,3 +3699,65 @@ body {
   .hand-card .card-corner { font-size: 10px; }
   .hand-card .card-corner small { font-size: 5px; }
 }
+
+.hand-card.batch-eligible .card-face { outline: 2px dashed var(--ink); outline-offset: 2px; }
+.hand-card.batch-selected { transform: translateY(-12px); }
+.hand-scroll:has(.batch-selected) { overflow-y: hidden; }
+.hand-tools .setting-field { display: flex; gap: 6px; padding: 0; border: 0; min-height: 0; font-size: 10px; }
+.hand-tools .setting-field select { min-width: 0; padding: 4px; font-size: inherit; }
+.hand-tools { flex-wrap: wrap; justify-content: flex-end; }
+.rank-badge { color: var(--ink); background: var(--surface); padding: .2em .5em; border-radius: 6px; white-space: nowrap; }
+.seat.is-ranked { border-style: dashed; }
+.seat.is-ranked .avatar { opacity: .65; }
+.direction-label span { display: inline-block; }
+.spectator-controls, .hand-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; font-size: 11px; }
+.spectator-controls > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.spectator-controls .secondary, .hand-pages button { min-height: 32px; padding: 4px 8px; font-size: 10px; }
+.spectator-controls button[aria-pressed=true] { border-color: var(--accent); font-weight: 700; }
+.pause-settings { display: grid; gap: 5px; }
+.result-overlay .dialog { width: min(100%, 680px); }
+.results-detail { overflow-x: auto; }
+.results-detail table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.results-detail :is(th, td) { padding: 7px 5px; text-align: center; border-bottom: 1px solid var(--line); }
+.results-detail thead { white-space: nowrap; }
+.results-detail th[scope=row] { text-align: left; overflow-wrap: anywhere; min-width: 64px; }
+.results-detail small { display: block; font-weight: normal; }
+.flight-card {
+  pointer-events: none; position: fixed; z-index: 22; transform: translate(-50%,-50%);
+  display: grid; place-items: center; width: 50px; height: 68px; padding: 4px;
+  border: 2px solid var(--surface); border-radius: 9px; font-size: 11px; font-weight: 700;
+  color: white; background: var(--card-color, #38354a); box-shadow: 0 5px 12px #0004;
+}
+.uno-effect {
+  pointer-events: none; position: absolute; z-index: 2; top: -12px; left: 36%;
+  border-radius: 6px; padding: 4px 8px; color: var(--ink); background: var(--accent-soft); font-weight: 700;
+}
+@media (max-width: 700px) {
+  .hand-tools .setting-field strong { font-size: 9px; }
+  .spectator-controls .secondary { min-height: 36px; }
+  .results-detail :is(th, td) { padding-inline: 4px; }
+}
+
+.seat-inspect {
+  width:100%;
+  padding:0;
+  background:transparent;
+  border:0;
+  border-radius:inherit;
+  text-align:left;
+  cursor:pointer
+}
+.seat-inspect::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  border:1px dashed var(--muted);
+  border-radius:inherit
+}
+.seat.is-inspected .seat-inspect::after {
+  border:2px solid var(--ink);
+  inset:3px
+}
+.seat-inspect .seat-name strong { text-decoration:underline dotted; text-underline-offset:.2em }
+.inspected-hand .hand-top { flex-wrap:wrap }
+.close-inspected-hand { min-height:32px; padding:4px 8px; font-size:10px }

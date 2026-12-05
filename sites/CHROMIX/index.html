@@ -6,6 +6,18 @@
   <meta name="theme-color" content="#f6f5f1">
   <meta name="description" content="色をつなぐ、駆け引きがはじまる。2〜4人で遊べる、自由にカスタマイズできるオリジナルカードゲーム。">
   <title>CHROMIX — 色をつなぐ、駆け引きを楽しむ。</title>
+  <script>
+    (() => {
+      let choice = 'system';
+      try {
+        const data = JSON.parse(localStorage.getItem('chromix.settings.v2') ?? localStorage.getItem('chromix.settings.v1'));
+        choice = data?.settings?.appearance?.theme ?? choice;
+      } catch { /* Use the system theme if settings are unavailable. */ }
+      const dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#191d22' : '#f6f5f1';
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./js/ui.js"></script>

@@ -8,7 +8,7 @@ export function shuffle(cards, random = Math.random) {
   }
   return cards;
 }
-export function generateDeck(settings, batch = 0, random = Math.random) {
+function buildCards(settings, batch) {
   const cards = [];
   const add = (type, color = null, value = null) => cards.push({ id: `${batch}:${cards.length}`, type, color, value });
   for (const color of COLORS.slice(0, settings.colorCount)) {
@@ -21,8 +21,22 @@ export function generateDeck(settings, batch = 0, random = Math.random) {
     }
   }
   for (const type of ['wild', 'draw4', 'swap', 'redraw']) if (settings.specials[type]) for (let n = 0; n < 4; n++) add(type);
-  return shuffle(cards, random);
+  return cards;
 }
 export function cardLabel(card) {
   return `${COLORS.find(c => c.id === card.color)?.name ?? ''} ${card.type === 'number' ? card.value : SPECIALS[card.type]?.name ?? ''}`.trim();
+}
+
+export function generateDeck(settings, batch = 0, random = Math.random) {
+  return shuffle(buildCards(settings, batch), random);
+}
+export function deckSize(settings) { return buildCards(settings, 0).length; }
+export function sortHand(hand, order) {
+  if (order === 'acquired') return hand;
+  const color = card => card.color === null ? COLORS.length : COLORS.findIndex(c => c.id === card.color);
+  const types = Object.keys(SPECIALS);
+  const value = card => card.type === 'number' ? card.value : 21 + types.indexOf(card.type);
+  return [...hand].sort((a, b) => order === 'color'
+    ? color(a) - color(b) || value(a) - value(b)
+    : value(a) - value(b) || color(a) - color(b));
 }
