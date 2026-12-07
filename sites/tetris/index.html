@@ -9,11 +9,16 @@
     <meta name="theme-color" content="#080b19" />
     <meta
       name="description"
-      content="NEON FALL — original neon puzzle. Marathon, Sprint, Ultra and guided practice."
+      content="NEON FALL — original neon puzzle. Marathon, Sprint, Ultra, Endless, Tetri Tower, Chaos and guided practice."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23080b19'/%3E%3Cpath d='M3 4h3v3H3zm3 0h3v3H6zm3 0h3v3H9zM6 7h3v3H6z' fill='%23c985ff'/%3E%3Cpath d='M3 12h10v1H3z' fill='%2347e5f2'/%3E%3C/svg%3E"
     />
     <title>NEON FALL / 2</title>
-    <script type="module" crossorigin src="./assets/index-DlNDGhCv.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-N0wkBAMF.css">
+    <script type="module" crossorigin src="./assets/index-BUe4v7nq.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-D6vwYRQj.css">
   </head>
   <body>
     <header>
@@ -27,7 +32,7 @@
     </div>
     <main>
       <section id="bigbang" class="screen" hidden>
-        <button class="back quiet" data-page="modes">← 基本モード</button>
+        <button class="back quiet" data-page="modes">← モード選択</button>
         <div class="eyebrow">CHAIN THE PUZZLES</div>
         <h2>BIG BANG</h2>
         <p class="info">
@@ -48,43 +53,69 @@
         </p>
       </section>
       <section id="chaos" class="screen" hidden>
-        <button class="back quiet" data-page="modes">← 基本モード</button>
+        <button class="back quiet" data-page="modes">← モード選択</button>
         <div class="eyebrow">ANOMALIES RISING</div>
-        <h2>カオスモード</h2>
+        <h2>CHAOS</h2>
         <p class="info">
-          標準7種＋5マスの異形28種。7グループを1巡ずつ出し、異変レベルが高いほど異形が混ざります。ゲームオーバーまで続くエンドレス。速度は10ライン、異変は15ラインごとに上昇（ONの場合）。回転は左右のみ。
+          標準7種に、1〜13マスの異形46種が混ざるエンドレス。7グループを1巡ずつ出し、異変レベルが高いほど異形が多く出ます。ゲームオーバーまで続きます。回転は左右のみ（180°なし）。
         </p>
-        <div class="tower-select chaos-select">
-          <label
-            >開始速度レベル
-            <select id="chaosStartSpeed"></select></label
-          ><label
-            >速度レベルの上昇
-            <select id="chaosSpeedRise">
-              <option value="on">ON</option>
-              <option value="off">OFF</option>
-            </select></label
-          ><label
-            >開始異変レベル
-            <select id="chaosStartChaos"></select></label
-          ><label
-            >異変レベルの上昇
-            <select id="chaosChaosRise">
-              <option value="on">ON</option>
-              <option value="off">OFF</option>
-            </select></label
-          ><button id="chaosStart" class="primary">START →</button>
+        <div class="chaos-setup">
+          <fieldset class="chaos-block">
+            <legend>速度</legend>
+            <label
+              >開始レベル
+              <select id="chaosStartSpeed"></select
+            ></label>
+            <p class="chaos-hint" id="chaosSpeedInfo"></p>
+            <label class="chaos-toggle"
+              ><input type="checkbox" id="chaosSpeedRise" />
+              <span>上昇する（10ラインごとに+1）</span></label
+            >
+          </fieldset>
+          <fieldset class="chaos-block">
+            <legend>異変</legend>
+            <label
+              >開始レベル
+              <select id="chaosStartChaos"></select
+            ></label>
+            <p class="chaos-hint" id="chaosLevelInfo"></p>
+            <label class="chaos-toggle"
+              ><input type="checkbox" id="chaosChaosRise" />
+              <span>上昇する（15ラインごとに+1）</span></label
+            >
+          </fieldset>
+          <fieldset class="chaos-block chaos-wide">
+            <legend>オプション</legend>
+            <label class="chaos-toggle"
+              ><input
+                type="checkbox"
+                id="chaosEqualRates"
+                aria-describedby="chaosEqualHelp"
+              />
+              <span>異形の種類を均等に選ぶ</span></label
+            >
+            <p class="chaos-hint" id="chaosEqualHelp">
+              異形が出る確率は異変レベルのまま。出る異形の種類だけをグループ内で均等に選ぶため、レベル1から大きい異形も出ます。チェックなしでは、小さい異形から順に出始めます。
+            </p>
+          </fieldset>
+        </div>
+        <div class="chaos-start">
+          <div class="record chaos-best">
+            <small>この設定のハイスコア</small>
+            <strong id="chaosBestScore">—</strong>
+            <small id="chaosBest" role="status"></small>
+          </div>
+          <button id="chaosStart" class="primary">スタート →</button>
         </div>
         <p class="info">
-          選んだ設定は端末内に保存され、次回の初期値になります。
+          スタートしたときの設定が端末内に保存され、次回の初期値になります。
         </p>
-        <p id="chaosBest" class="info" role="status"></p>
-        <h3>CHAOS HIGH SCORES（設定の組み合わせ別）</h3>
-        <ol id="chaosRecords" class="info"></ol>
-        <p id="chaosRecordsEmpty" class="info">まだ記録がありません。</p>
+        <button class="quiet" id="chaosAllRecords">
+          CHAOSの記録をすべて見る →
+        </button>
       </section>
       <section id="tower" class="screen" hidden>
-        <button class="back quiet" data-page="modes">← 基本モード</button>
+        <button class="back quiet" data-page="modes">← モード選択</button>
         <div class="eyebrow">FIFTY FLOORS / ONE CLIMBER</div>
         <h2>TETRI TOWER</h2>
         <p class="info">
@@ -97,9 +128,12 @@
           ><label
             >開始地点
             <select id="towerCheckpoint"></select></label
-          ><button id="towerStart" class="primary">登る →</button>
+          ><button id="towerStart" class="primary">スタート →</button>
         </div>
         <p id="towerRecords" class="info"></p>
+        <button class="quiet" id="towerAllRecords">
+          TETRI TOWERの記録をすべて見る →
+        </button>
         <ol
           id="towerMap"
           class="tower-map"
@@ -137,32 +171,37 @@
         </div>
       </section>
       <section id="modes" class="screen" hidden>
-        <button class="back quiet" data-page="home">← MAIN MENU</button>
+        <button class="back quiet" data-page="home">← メインメニュー</button>
         <div class="eyebrow">CHOOSE YOUR PACE</div>
-        <h2>基本モード</h2>
-        <p class="info">ゲームルール固定。操作・音・表示設定は変更できます。</p>
-        <div class="cards" id="modeCards"></div>
+        <h2>MODE SELECT</h2>
+        <p class="info">
+          通常ルールはルール固定ですぐ開始。特殊ルールは準備画面で開始条件を選んでから開始。操作・音・表示の設定はすべてのモードに反映されます。
+        </p>
+        <div id="modeCards"></div>
       </section>
       <section id="practice" class="screen" hidden>
-        <button class="back quiet" data-page="home">← MAIN MENU</button>
+        <button class="back quiet" data-page="home">← メインメニュー</button>
         <div class="eyebrow">ONE MOVE CLOSER</div>
-        <h2>カスタムモード</h2>
+        <h2>CUSTOM</h2>
         <p class="info">
           回転の仕上げを繰り返すガイド付きドリル。表示された手順で回転し、固定してください。
         </p>
         <details class="panel custom-rules">
           <summary>カスタムルール設定</summary>
           <p class="info">
-            この画面の練習・カスタムプレイ専用。基本モードには適用されません。Lock
+            重力・Move
+            Reset上限・AREはこの画面の練習・カスタムプレイ専用で、通常ルールと特殊ルールには適用されません。ソフドロ速度だけは全モード共通の設定です（設定画面と同じ値）。Lock
             Delayは固定です。
           </p>
           <div id="customRules"></div>
         </details>
-        <button id="customPlay" class="primary">CUSTOM RULE PLAY →</button>
+        <button id="customPlay" class="primary">
+          カスタムルールでプレイ →
+        </button>
         <div class="cards" id="practiceCards"></div>
       </section>
       <section id="settings" class="screen" hidden>
-        <button class="back quiet" id="settingsBack">← BACK</button>
+        <button class="back quiet" id="settingsBack">← 戻る</button>
         <div class="eyebrow">MAKE IT YOURS</div>
         <h2>SETTINGS</h2>
         <div class="tabs" role="tablist" aria-label="設定カテゴリ">
@@ -184,7 +223,7 @@
           </button>
         </div>
         <p class="info">
-          操作・音・表示設定は自動保存。ゲームルール設定はカスタムモード画面に集約されています。
+          操作・音・表示の設定は変更するとすぐ保存されます。重力などのゲームルールはCUSTOM画面で設定します。
         </p>
         <div id="basicSettings" role="tabpanel" aria-labelledby="basicTab">
           <div class="setting">
@@ -192,7 +231,7 @@
             ><select id="controlPreset">
               <option value="default">DEFAULT</option>
               <option value="wasd">WASD</option>
-              <option value="custom">CUSTOM</option>
+              <option value="custom">CUSTOM（いまの割り当て）</option>
             </select>
           </div>
           <div id="keySettings"></div>
@@ -206,51 +245,157 @@
           aria-labelledby="advancedTab"
           hidden
         ></div>
-        <button id="resetSettings" class="danger">RESET SETTINGS</button>
+        <button id="resetSettings" class="danger">設定を初期値に戻す</button>
       </section>
       <section id="records" class="screen" hidden>
-        <button class="back quiet" data-page="home">← MAIN MENU</button>
+        <button class="back quiet" data-page="home">← メインメニュー</button>
         <div class="eyebrow">YOUR PERSONAL BEST</div>
         <h2>RECORDS</h2>
-        <label
-          >ルール
-          <select id="recordPreset">
-            <option value="reference">
-              BASIC / FIXED（過去のREFERENCE含む）
-            </option>
-            <option value="custom">CUSTOM</option>
-          </select></label
-        >
-        <button class="quiet" data-page="bigbang">BIG BANG RECORDS →</button>
-        <div id="recordGrid" class="records"></div>
-        <h3>PLAY HISTORY</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>日時</th>
-                <th>モード</th>
-                <th>ルール</th>
-                <th>スコア</th>
-                <th>時間</th>
-                <th>ライン</th>
-                <th>終了</th>
-              </tr>
-            </thead>
-            <tbody id="history"></tbody>
-          </table>
+        <div class="tabs" role="tablist" aria-label="記録の種類">
+          <button
+            id="recTabStandard"
+            class="primary"
+            role="tab"
+            aria-selected="true"
+            aria-controls="recStandard"
+            data-tab="standard"
+          >
+            通常ルール</button
+          ><button
+            id="recTabTower"
+            role="tab"
+            aria-selected="false"
+            aria-controls="recTower"
+            data-tab="tower"
+          >
+            TETRI TOWER</button
+          ><button
+            id="recTabChaos"
+            role="tab"
+            aria-selected="false"
+            aria-controls="recChaos"
+            data-tab="chaos"
+          >
+            CHAOS</button
+          ><button
+            id="recTabCustom"
+            role="tab"
+            aria-selected="false"
+            aria-controls="recCustom"
+            data-tab="custom"
+          >
+            CUSTOM
+          </button>
         </div>
+        <div id="recStandard" role="tabpanel" aria-labelledby="recTabStandard">
+          <div class="records" data-best="reference"></div>
+          <h3>PLAY HISTORY</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr data-head></tr>
+              </thead>
+              <tbody data-history="reference"></tbody>
+            </table>
+          </div>
+          <p class="info" data-count="reference" role="status"></p>
+        </div>
+        <div id="recTower" role="tabpanel" aria-labelledby="recTabTower" hidden>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>難易度</th>
+                  <th>最高到達</th>
+                  <th>クリア</th>
+                  <th>挑戦</th>
+                  <th>踏破</th>
+                  <th>解放済みCP</th>
+                </tr>
+              </thead>
+              <tbody id="towerRecordRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="recChaos" role="tabpanel" aria-labelledby="recTabChaos" hidden>
+          <p class="info">
+            開始設定の組み合わせごとの最高記録。条件で絞り込めます。
+          </p>
+          <div class="record-filters" id="chaosFilters">
+            <label
+              >開始速度
+              <select data-filter="startSpeed"></select></label
+            ><label
+              >速度の上昇
+              <select data-filter="speedRise"></select></label
+            ><label
+              >開始異変
+              <select data-filter="startChaos"></select></label
+            ><label
+              >異変の上昇
+              <select data-filter="chaosRise"></select></label
+            ><label
+              >種類の均等
+              <select data-filter="equalRates"></select></label
+            ><label
+              >並び順
+              <select id="chaosSort">
+                <option value="score">得点順</option>
+                <option value="date">新しい順</option>
+              </select></label
+            >
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>開始設定</th>
+                  <th>スコア</th>
+                  <th>ライン</th>
+                  <th>到達レベル</th>
+                  <th>時間</th>
+                  <th>日時</th>
+                </tr>
+              </thead>
+              <tbody id="chaosRecordRows"></tbody>
+            </table>
+          </div>
+          <p class="info" id="chaosRecordCount" role="status"></p>
+        </div>
+        <div
+          id="recCustom"
+          role="tabpanel"
+          aria-labelledby="recTabCustom"
+          hidden
+        >
+          <div class="records" data-best="custom"></div>
+          <h3>PLAY HISTORY</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr data-head></tr>
+              </thead>
+              <tbody data-history="custom"></tbody>
+            </table>
+          </div>
+          <p class="info" data-count="custom" role="status"></p>
+        </div>
+        <h3>BACKUP</h3>
         <div class="toolbar">
-          <button id="export">JSON EXPORT</button
+          <button id="export">JSONに書き出す</button
           ><label class="file-button"
-            >JSON IMPORT
+            >JSONから読み込む
             <input id="import" type="file" accept="application/json,.json"
           /></label>
         </div>
+        <p class="info">
+          対象: 通常ルール・CUSTOMの履歴、TETRI
+          TOWERの進行、CHAOSの記録。読み込みは端末内の記録と統合し、既存の記録は消しません。
+        </p>
         <p id="recordMessage" class="info" role="status"></p>
       </section>
       <section id="help" class="screen" hidden>
-        <button class="back quiet" data-page="home">← MAIN MENU</button>
+        <button class="back quiet" data-page="home">← メインメニュー</button>
         <div class="eyebrow">GET INTO THE FLOW</div>
         <h2>HOW TO PLAY</h2>
         <dl class="instructions">
@@ -273,9 +418,10 @@
           </dd>
           <dt>04 — モード</dt>
           <dd>
-            MARATHONは150ライン、SPRINTは40ライン、ULTRAは180秒。ENDLESSは5ラインごとに加速し固定猶予も短縮。TETRI
-            TOWERは全50階。BIG
-            BANGは固定パズルの連続スコアアタック（HOLD禁止）。カオスモードは5マスの異形ミノが混ざるエンドレス（10ラインごとに速度、15ラインごとに異変レベル上昇）。CUSTOMはフリー・回転・全消し練習とカスタムルール。
+            通常ルール:
+            MARATHONは150ライン、SPRINTは40ライン、ULTRAは180秒。ENDLESSは5ラインごとに加速し固定猶予も短縮。特殊ルール:
+            TETRI
+            TOWERは全50階。CHAOSは1〜13マスの異形が混ざるエンドレス（上昇ONなら10ラインごとに速度、15ラインごとに異変レベルが上昇）。CUSTOMはフリー・回転・全消し練習とカスタムルール。
           </dd>
           <dt>05 — ボーナスと暫定仕様</dt>
           <dd>
@@ -287,7 +433,8 @@
           </dd>
           <dt>06 — 保存</dt>
           <dd>
-            設定と履歴は端末内IndexedDBへ保存。CUSTOMルール記録は別集計。記録はJSONでバックアップできます。タブ非表示・フォーカス喪失時は自動Pause。
+            設定と記録は端末内IndexedDBへ保存。記録はRECORDSでモード別に確認でき、通常ルール・CUSTOM・TETRI
+            TOWER・CHAOSの記録はJSONでバックアップできます。タブ非表示・フォーカス喪失時は自動Pause。
           </dd>
         </dl>
       </section>
@@ -383,18 +530,19 @@
         <h2 id="dialogTitle"></h2>
         <div id="resultBody"></div>
         <div class="menu" id="pauseMenu">
-          <button class="primary" id="resume">RESUME</button
-          ><button id="restart">RESTART</button
-          ><button id="inGameSettings">SETTINGS</button
-          ><button id="quit">MAIN MENU</button>
+          <button class="primary" id="resume">再開</button
+          ><button id="restart">リスタート</button
+          ><button id="inGameSettings">設定</button
+          ><button id="quit">メインメニュー</button>
         </div>
         <div class="menu" id="quitMenu" hidden>
           <button id="cancelQuit" class="primary">キャンセル</button>
           <button id="confirmQuit" class="danger">終了する</button>
         </div>
         <div class="menu" id="resultMenu" hidden>
-          <button class="primary" id="retry">RETRY</button
-          ><button id="resultHome">MAIN MENU</button>
+          <button class="primary" id="retry">リトライ</button
+          ><button id="resultSetup" hidden>開始設定へ</button
+          ><button id="resultHome">メインメニュー</button>
         </div>
       </div>
     </div>
