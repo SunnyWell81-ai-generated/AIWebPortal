@@ -17,7 +17,7 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23080b19'/%3E%3Cpath d='M3 4h3v3H3zm3 0h3v3H6zm3 0h3v3H9zM6 7h3v3H6z' fill='%23c985ff'/%3E%3Cpath d='M3 12h10v1H3z' fill='%2347e5f2'/%3E%3C/svg%3E"
     />
     <title>NEON FALL / 2</title>
-    <script type="module" crossorigin src="./assets/index-BUe4v7nq.js"></script>
+    <script type="module" crossorigin src="./assets/index-psA_Vn8G.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-D6vwYRQj.css">
   </head>
   <body>
@@ -57,7 +57,7 @@
         <div class="eyebrow">ANOMALIES RISING</div>
         <h2>CHAOS</h2>
         <p class="info">
-          標準7種に、1〜13マスの異形46種が混ざるエンドレス。7グループを1巡ずつ出し、異変レベルが高いほど異形が多く出ます。ゲームオーバーまで続きます。回転は左右のみ（180°なし）。
+          標準7種に、1〜13マスの異形46種が混ざるエンドレス。7グループを1巡ずつ出し、異形の割合は開始前に選べます。異変レベルが高いほど大きい異形が出ます。ゲームオーバーまで続きます。回転は左右と180°。異形を回転させて動けない位置で消すと得点に倍率、全消しで+3000。
         </p>
         <div class="chaos-setup">
           <fieldset class="chaos-block">
@@ -84,7 +84,19 @@
               <span>上昇する（15ラインごとに+1）</span></label
             >
           </fieldset>
-          <fieldset class="chaos-block chaos-wide">
+          <fieldset class="chaos-block">
+            <legend>異形の割合</legend>
+            <label
+              >割合
+              <select id="chaosVariantRate"></select
+            ></label>
+            <p class="chaos-hint" id="chaosRateInfo"></p>
+            <label class="chaos-toggle"
+              ><input type="checkbox" id="chaosRateRise" />
+              <span>割合が異変レベルで変化する</span></label
+            >
+          </fieldset>
+          <fieldset class="chaos-block">
             <legend>オプション</legend>
             <label class="chaos-toggle"
               ><input
@@ -95,7 +107,7 @@
               <span>異形の種類を均等に選ぶ</span></label
             >
             <p class="chaos-hint" id="chaosEqualHelp">
-              異形が出る確率は異変レベルのまま。出る異形の種類だけをグループ内で均等に選ぶため、レベル1から大きい異形も出ます。チェックなしでは、小さい異形から順に出始めます。
+              異形が出る確率（割合）は変えず、出る異形の種類だけをグループ内で均等に選ぶため、レベル1から大きい異形も出ます。チェックなしでは、小さい異形から順に出始めます。
             </p>
           </fieldset>
         </div>
@@ -335,6 +347,12 @@
               >異変の上昇
               <select data-filter="chaosRise"></select></label
             ><label
+              >異形の割合
+              <select data-filter="variantRate"></select></label
+            ><label
+              >割合の変化
+              <select data-filter="rateRise"></select></label
+            ><label
               >種類の均等
               <select data-filter="equalRates"></select></label
             ><label
@@ -361,6 +379,28 @@
             </table>
           </div>
           <p class="info" id="chaosRecordCount" role="status"></p>
+          <div id="chaosLegacy" hidden>
+            <h3>旧ルール</h3>
+            <p class="info">
+              2026-12-08 より前の記録（異形の割合の設定・回転消し・全消しボーナスがなかったころ）。得点の計算が違うため、今の記録とは比べず、分けて残しています。
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>開始設定</th>
+                    <th>スコア</th>
+                    <th>ライン</th>
+                    <th>到達レベル</th>
+                    <th>時間</th>
+                    <th>日時</th>
+                  </tr>
+                </thead>
+                <tbody id="chaosLegacyRows"></tbody>
+              </table>
+            </div>
+            <p class="info" id="chaosLegacyCount" role="status"></p>
+          </div>
         </div>
         <div
           id="recCustom"
