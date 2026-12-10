@@ -72,6 +72,15 @@
       "thumbnail": "default-thumbnail.svg",
       "url": "sites/Mahjong/index.html",
       "registeredAt": "2026-11-18T11:13:50.000Z"
+    },
+    {
+      "id": "cosmic-rift_v2",
+      "title": "Cosmic Rift V2 Bata",
+      "description": "",
+      "category": "ゲーム",
+      "thumbnail": "default-thumbnail.svg",
+      "url": "sites/cosmic-rift_v2/index.html",
+      "registeredAt": "2026-12-10T14:07:47.000Z"
     }
   ]
 }
