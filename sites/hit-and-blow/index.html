@@ -2,39 +2,1459 @@
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CHROMA — ヒット＆ブロー</title>
 <style>
 :root{color-scheme:dark;--bg:#10151d;--panel:#1a2230;--muted:#9caac0;--accent:#b5f57c}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#26352f,transparent 55%),var(--bg);color:#f2f5fa;font:15px system-ui,sans-serif;min-height:100vh}button,select{font:inherit}button{cursor:pointer;border:1px solid #435064;background:#273345;color:inherit;border-radius:12px;padding:12px 18px;transition:background .15s,transform .15s}button:hover:enabled{background:#394b61;transform:translateY(-2px)}button:disabled{opacity:.35;cursor:not-allowed}button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}.primary{background:var(--accent);color:#14220f;border:0;font-weight:750}.primary:hover:enabled{background:#d0ffa8}main{max-width:1100px;margin:auto;padding:36px 24px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}h1{letter-spacing:.15em;margin:0;font-size:26px}h2{margin:0 0 12px}p{line-height:1.7}.eyebrow{color:var(--accent);letter-spacing:.2em;font-size:12px;font-weight:800}.muted,small{color:var(--muted)}.layout{display:grid;grid-template-columns:1fr 310px;gap:22px}.panel{background:linear-gradient(140deg,#202a39,#18212d);border:1px solid #354053;border-radius:24px;padding:26px;box-shadow:0 16px 60px #0002}.stats{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.stat{background:#0f1722;padding:14px 18px;border-radius:14px;flex:1;min-width:110px}.stat strong{display:block;font-size:24px;margin-top:5px}.slots{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0;min-height:60px}.slot{width:56px;height:56px;border:2px dashed #566174;border-radius:50%;padding:4px;background:#101824;display:grid;place-items:center}.slot.selected{outline:2px solid var(--accent);outline-offset:4px}.chip{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--ink);font-weight:800;border:2px solid #ffffff65;box-shadow:inset 0 -5px 8px #0003,0 4px 8px #0003}.palette{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}.colorbtn{padding:7px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px}.actions{display:flex;gap:10px;flex-wrap:wrap}.history{max-height:440px;overflow:auto;padding-right:4px}.row{padding:15px 0;border-bottom:1px solid #364152;display:flex;align-items:center;gap:14px;flex-wrap:wrap;animation:appear .3s ease}.row .chip{width:30px;height:30px;font-size:11px}.sequence{display:flex;gap:6px;flex-wrap:wrap}.score{margin-left:auto;font-weight:800;white-space:nowrap}.hit{color:var(--accent)}.blow{color:#8dbdff}.badge{padding:6px 10px;background:#ffffff12;border-radius:8px;font-size:12px}.overlay{position:fixed;inset:0;background:#070e18b8;backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:10;overflow:auto}.dialog{width:min(720px,100%);max-height:94vh;overflow:auto;background:#192330ee;border:1px solid #4a586d;border-radius:28px;padding:34px;box-shadow:0 30px 100px #0007}.dialog h2{font-size:36px;letter-spacing:.05em}.settings{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:24px 0}label{display:flex;flex-direction:column;gap:8px;color:var(--muted)}select{padding:12px;border-radius:10px;background:#0e1723;color:#fff;border:1px solid #44526a}.modes{display:flex;gap:12px;margin-top:20px}.modes button{flex:1}.modes .active{border-color:var(--accent);color:var(--accent);background:#b5f57c15}.error{color:#ffb3a9;min-height:24px}.hidden{display:none!important}.pop{animation:pop .25s ease}.success{animation:glow .6s ease}.timerlow{color:#ffac9d}@keyframes pop{from{transform:translateY(16px) scale(.7);opacity:0}to{transform:none;opacity:1}}@keyframes appear{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}@keyframes glow{50%{box-shadow:0 0 45px #b5f57c66}}@media(max-width:760px){main{padding:20px 14px}.layout{grid-template-columns:1fr}.dialog{padding:24px}.panel{padding:20px}.slot{width:48px;height:48px}.slot .chip{width:36px;height:36px}.settings{gap:12px}.dialog h2{font-size:28px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{gap:12px;margin-bottom:24px}
+.header-actions,.tools,.panel-head{display:flex;align-items:center;gap:7px}
+.header-actions,.tools{flex-wrap:wrap}
+.icon{width:44px;height:44px;padding:0;display:inline-grid;place-items:center;flex:none}
+.icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.panel-head{justify-content:space-between;flex-wrap:wrap}
+.panel-head h3{margin:0}.panel-head .eyebrow{margin-bottom:4px}
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px, .65fr);gap:22px;margin-top:22px;align-items:start}
+.detail-grid.history-wide{grid-template-columns:minmax(0,1fr)}
+.panel,.stat,.settings label{min-width:0}
+.chip{flex:none;font-variant-numeric:tabular-nums}
+.title-intro{margin:8px 0 16px}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.setting-card{min-width:0;padding:15px 16px;border:1px solid #3b475a;border-radius:16px;background:linear-gradient(140deg,#202a39,#17202d)}
+.setting-card h3{margin:0 0 12px}
+.mode-card{grid-column:1/-1}
+.mode-card .modes{margin:0}
+.mode-card .modes button{min-width:0;padding-inline:10px}
+.numbers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.number-setting{min-width:0}
+.number-setting label{font-size:13px;margin-bottom:6px}
+.stepper{display:grid;grid-template-columns:38px minmax(0,1fr) auto 38px;align-items:center;overflow:hidden;border:1px solid #435064;border-radius:11px;background:#0e1723}
+.stepper button{height:44px;padding:0;border:0;border-radius:0;font-size:19px;background:#273345;touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.stepper button:hover:enabled,.quick-steps button:hover:enabled{transform:none}
+.stepper button:focus-visible{outline-offset:-3px}
+.stepper input{background:transparent;border:0;color:inherit;font:inherit;text-align:center;min-width:0;width:100%;padding:9px 2px;font-variant-numeric:tabular-nums}
+.stepper:focus-within{border-color:var(--accent)}
+.stepper input:focus{outline:none}
+.stepper input[aria-invalid="true"]{color:#ffb3a9}
+.step-unit{font-size:11px;color:var(--muted);padding-right:4px}
+.number-hint{display:block;font-size:11px;margin-top:4px;min-height:1.45em}
+.limit-hint{color:var(--accent)}
+.quick-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.quick-steps button{padding:7px 3px;min-height:44px;touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+.setting-switch{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:7px 9px;text-align:left;background:#0e1723}
+.setting-switch+.setting-switch{margin-top:7px}
+.setting-switch:hover:enabled{transform:none;background:#273345}
+.switch-control{display:flex;align-items:center;gap:7px;flex:none;color:var(--muted);font-size:12px}
+.switch-track{position:relative;display:block;width:40px;height:23px;border-radius:99px;background:#4a576a;transition:background .16s}
+.switch-track::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#edf2f9;transition:transform .16s}
+.setting-switch[aria-checked="true"] .switch-track{background:var(--accent)}
+.setting-switch[aria-checked="true"] .switch-control{color:var(--accent)}
+.setting-switch[aria-checked="true"] .switch-track::after{transform:translateX(17px);background:#253525}
+.color-preview{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 2px;margin:8px 0 0;padding:0}
+.color-preview li{min-width:0}
+.preview-choice{width:100%;height:100%;min-height:44px;padding:4px 0;display:grid;justify-items:center;align-content:start;gap:3px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:10px;text-align:center;touch-action:manipulation}
+.preview-choice:hover:enabled{background:#ffffff12;transform:translateY(-1px)}
+.color-preview .chip{width:28px;height:28px;font-size:11px}
+.preview-choice[aria-pressed="true"] .chip{outline:2px solid var(--accent);outline-offset:2px}
+.preview-choice > *{transition:opacity .16s}
+.color-preview .unused .preview-choice > *{opacity:.36}
+.color-preview .unused .preview-choice:hover > *{opacity:.72}
+.preview-hint{display:block;margin-top:5px;font-size:11px}
+.start-bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.start-bar .primary{min-height:46px}
+.title-note{margin-bottom:0}
+@media(max-width:700px){
+  .settings-grid,.limit-fields{grid-template-columns:minmax(0,1fr)}
+  .limit-fields .number-setting+.number-setting{padding-top:10px;border-top:1px solid #3b475a}
+  .quick-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:370px){
+  .setting-card{padding-inline:10px}
+  .stepper{grid-template-columns:34px minmax(0,1fr) auto 34px}
+  .number-setting label{font-size:12px}
+}
+#memoPanel.marks-only .marks{margin-bottom:0}
+.snapshot .aid-title{margin:16px 0 6px}
+#players:not(:empty){margin-top:10px}
+.row{gap:7px 10px;padding:10px 5px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+.row .sequence{min-width:0}
+.row .score{font-size:13px;grid-column:2;text-align:left;margin-left:0;white-space:normal}
+.row .tools{grid-column:3;grid-row:1 / span 2;justify-content:flex-end}
+.row .icon{width:40px;height:44px}
+.row.pinned{background:#b5f57c0d;border:1px solid #b5f57c60;border-radius:12px;margin-bottom:6px}
+[aria-pressed=true].pin,.pinned small{color:var(--accent)}
+.icon.drag{touch-action:none;cursor:grab}.icon.drag:active{cursor:grabbing}
+.dragging{opacity:.65}.drag-target{outline:2px solid var(--accent);outline-offset:-2px}
+textarea{display:block;font:inherit;color:inherit;background:#0f1722;border:1px solid #44526a;border-radius:12px;width:100%;min-height:130px;max-height:65vh;resize:vertical;padding:12px}
+.memo-size{display:flex;align-items:center;gap:6px;margin:3px 0 7px;font-size:12px}.memo-size select{padding:5px;min-height:36px}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.memo-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .18s,opacity .18s;opacity:1}
+.memo-body.collapsed{grid-template-rows:0fr;opacity:0}
+.memo-inner{overflow:hidden;padding:2px}.memo-body.collapsed .memo-inner{padding-block:0}
+.marks{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 12px}
+.mark{padding:5px;display:inline-flex;align-items:center;gap:5px;min-height:44px;min-width:48px;border-radius:12px;background:#101824}
+.mark .chip{width:27px;height:27px;font-size:11px}
+.mark span:last-child{min-width:1em;text-align:center}
+.mark[data-state="1"]{color:var(--accent)}.mark[data-state="2"]{color:#ffb3a9}
+.memo-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;background:#0f1722;padding:10px;border-radius:12px}
+dialog.dialog{color:inherit;margin:auto;width:min(720px,calc(100% - 28px));max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain}
+dialog.wide{width:min(920px,calc(100% - 28px))}
+dialog::backdrop{background:#070e18b8;backdrop-filter:blur(9px)}
+dialog[open]{animation:appear .18s ease}
+dialog.closing{animation:dialog-out .15s ease both}
+@keyframes dialog-out{to{opacity:0;transform:translateY(-5px)}}
+.dialog-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.dialog-heading h2{margin-bottom:0}.dialog-heading .tools{flex-wrap:nowrap}
+.dialog-heading>div:first-child{min-width:0}
+.resume{margin-top:18px;padding:14px;background:#0f1722;border:1px solid #354053;border-radius:14px}
+.resume p{margin:0 0 8px}.settings select{width:100%;min-width:0}
+.help-example{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px}
+.help-example .score{margin:0;grid-column:1/-1}
+.shortcuts{border-collapse:collapse;width:100%}.shortcuts th,.shortcuts td{text-align:left;border-bottom:1px solid #435064;padding:7px 4px}
+.record-list{display:grid;gap:8px;margin-top:16px}
+.record{background:#0f1722;border:1px solid #354053;border-radius:12px;padding:9px;display:flex;align-items:center;gap:8px}
+.record-open{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.record-open small{display:block;margin-top:4px}
+#deleteAll svg{width:19px;height:19px;vertical-align:middle;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stat-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px}
+.stat-group>div{background:#0f1722;border-radius:8px;padding:9px}.stat-group span{display:block;margin-top:4px}
+.snapshots{display:grid;gap:12px;margin:14px 0}.snapshot{border:1px solid #354053;border-radius:12px;padding:12px;min-width:0}
+.snapshot>h3:first-child{margin-top:0}
+#notice{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:20;width:min(600px,calc(100% - 24px));padding:10px 12px;background:#321f26;border:1px solid #af7777;border-radius:10px;color:#ffcec7}
+@media(max-width:760px){.detail-grid{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}}
+@media(max-width:480px){
+ header{margin-bottom:14px}main{padding:16px 10px}.panel{padding:14px}.dialog{padding:16px}.dialog-heading h2{font-size:25px}
+ .slots{gap:9px}.palette{gap:5px}.row{grid-template-columns:auto minmax(0,1fr);gap:4px 8px}
+ .row .tools{grid-column:2;grid-row:auto;justify-content:flex-start}.row .score{grid-column:2}
+ .row .chip{width:26px;height:26px}.row .sequence{gap:4px}
+ .settings{gap:10px}.settings select{padding:9px 4px}.stat strong{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<main><header><div><div class="eyebrow">COLOR LOGIC GAME</div><h1>CHROMA</h1><small>ヒット＆ブロー</small></div><button id="exit">タイトルへ</button></header><div class="layout"><section class="panel" id="board"><div class="eyebrow" id="phase">DECODE THE COLORS</div><h2 id="turn">色の並びを推理しよう</h2><div class="muted" id="summary">4個 / 6色 / 重複なし / 最大10回</div><div class="stats"><div class="stat"><small>挑戦回数 / 残り</small><strong id="attempts">—</strong></div><div class="stat"><small>残り時間</small><strong id="timer">—</strong></div></div><p id="hint" class="muted">色を選んで、隠された組み合わせを解読。</p><div class="slots" id="slots"></div><div class="actions"><button id="remove">選択色を削除</button><button id="clear">すべてクリア</button><button class="primary" id="submit">予想を確定</button></div><div class="palette" id="palette"></div><div id="feedback" aria-live="polite"></div></section><aside class="panel"><div class="eyebrow">HOW TO PLAY</div><h2>手がかりは2つ。</h2><p><b class="hit">HIT</b><br><span class="muted">色も位置も一致。</span></p><p><b class="blow">BLOW</b><br><span class="muted">色は一致、位置が違う。</span></p><p class="muted">駒の番号は色の目印です。予想欄の丸をクリックすると、その位置を編集できます。</p><div id="players"></div></aside></div><section class="panel" style="margin-top:22px"><div class="eyebrow">GUESS HISTORY</div><h2 id="historyTitle">予想の履歴</h2><div id="history" class="history"><p class="muted">ここに推理の記録が並びます。</p></div></section></main>
-<div class="overlay" id="overlay"><div class="dialog" id="dialog"></div></div>
+<body>
+<main id="main">
+  <header>
+    <div><div class="eyebrow">COLOR LOGIC GAME</div><h1>CHROMA</h1><small>ヒット＆ブロー</small></div>
+    <div class="header-actions"><button id="exit">タイトルへ</button><button id="helpGame" class="icon"></button></div>
+  </header>
+  <section class="panel" id="board">
+    <div class="eyebrow" id="phase">DECODE THE COLORS</div>
+    <h2 id="turn"></h2>
+    <div class="muted" id="summary"></div><div id="players" class="muted"></div>
+    <div class="stats"><div class="stat"><small>挑戦回数 / 残り</small><strong id="attempts">—</strong></div><div class="stat"><small>残り時間</small><strong id="timer">—</strong></div></div>
+    <p id="hint" class="muted"></p>
+    <div class="slots" id="slots"></div>
+    <div class="actions"><button id="remove">選択色を削除</button><button id="clear">すべてクリア</button><button class="primary" id="submit">予想を確定</button></div>
+    <div class="palette" id="palette"></div><div id="feedback" aria-live="polite"></div>
+  </section>
+  <div id="deduction" class="detail-grid">
+    <section class="panel"><div class="eyebrow">GUESS HISTORY</div><h2 id="historyTitle">予想の履歴</h2><div id="history" class="history"></div></section>
+    <section class="panel hidden" id="memoPanel" aria-labelledby="aidTitle">
+      <div class="panel-head"><h3 id="aidTitle">MEMO</h3><div id="memoTools" class="tools"><button id="wipeMemo" class="icon"></button><button id="foldMemo" class="icon" aria-controls="memoBody"></button></div></div>
+      <div id="memoBody" class="memo-body"><div class="memo-inner">
+        <div id="markControls">
+          <div class="panel-head"><small id="markLabel">色ごとの推理マーク</small><button id="resetMarks" class="icon"></button></div>
+          <div class="marks" id="marks"></div>
+        </div>
+        <div id="memoControls">
+          <label class="memo-size">メモ欄の高さ<select id="memoSize"><option value="130">標準</option><option value="240">高め</option><option value="360">最大</option></select></label>
+          <textarea id="memo" aria-label="ゲーム内メモ" placeholder="推理の手がかりをメモ"></textarea>
+        </div>
+      </div></div>
+    </section>
+  </div>
+</main>
+<dialog id="screen" class="dialog" aria-labelledby="screenTitle"></dialog>
+<dialog id="help" class="dialog" aria-labelledby="helpTitle"></dialog>
+<dialog id="confirm" class="dialog" aria-labelledby="confirmTitle"></dialog>
+<div id="notice" class="hidden" role="alert"></div>
 <script>
 'use strict';
-const COLORS=[['赤','#f16b72','#251016'],['青','#537be7','#fff'],['緑','#4cb889','#10251c'],['黄','#f0d664','#30280d'],['紫','#a67dde','#22152d'],['オレンジ','#f5a259','#33200d'],['水色','#6cd9e5','#0d2930'],['ピンク','#f3a8d4','#31142a'],['白','#ecf0f6','#27303c'],['黒','#252934','#fff']];
-const $=id=>document.getElementById(id);let cfg={mode:'solo',length:4,colors:6,repeat:false,max:10,time:0};let game=null,draft=[],selected=0,phase='title',locked=false,deadline=0,interval=null,token=0;
-// Count exact matches first, then intersect only the unmatched color frequencies.
-function judge(answer,guess){let hit=0,a={},g={};for(let i=0;i<answer.length;i++){if(answer[i]===guess[i])hit++;else{a[answer[i]]=(a[answer[i]]||0)+1;g[guess[i]]=(g[guess[i]]||0)+1}}let blow=0;for(const c in g)blow+=Math.min(g[c],a[c]||0);return{hit,blow}}
-function randomAnswer(c){let pool=Array.from({length:c.colors},(_,i)=>i),out=[];for(let i=0;i<c.length;i++){const n=Math.floor(Math.random()*pool.length);out.push(pool[n]);if(!c.repeat)pool.splice(n,1)}return out}
+const COLORS = [
+  ['赤','#f16b72','#251016'],
+  ['青','#537be7','#fff'],
+  ['緑','#4cb889','#10251c'],
+  ['黄','#f0d664','#30280d'],
+  ['紫','#a67dde','#22152d'],
+  ['オレンジ','#f5a259','#33200d'],
+  ['水色','#6cd9e5','#0d2930'],
+  ['ピンク','#f3a8d4','#31142a'],
+  ['白','#ecf0f6','#27303c'],
+  ['黒','#252934','#fff'],
+  ['茶','#95613e','#ffffff'],
+  ['黄緑','#b5d94e','#24300c'],
+  ['灰','#8d96a3','#151c28'],
+  ['紺','#233d80','#ffffff'],
+  ['えんじ','#902746','#ffffff']
+];
+function judge(answer,guess) {
+  let hit = 0, blow = 0;
+  const unmatchedAnswer = {}, unmatchedGuess = {};
+  for (let i=0;i<answer.length;i++) {
+    const a = answer[i], g = guess[i];
+    if (a === g) hit++;
+    else {
+      unmatchedAnswer[a] = (unmatchedAnswer[a] || 0) + 1;
+      unmatchedGuess[g] = (unmatchedGuess[g] || 0) + 1;
+    }
+  }
+  for (const color of Object.keys(unmatchedGuess)) {
+    blow += Math.min(unmatchedGuess[color],unmatchedAnswer[color] || 0);
+  }
+  return {hit,blow};
+}
 function chip(c,cls=''){const [name,color,ink]=COLORS[c];return `<span class="chip ${cls}" style="--c:${color};--ink:${ink}" title="${name}" aria-label="${name}">${c+1}</span>`}
 function sequence(a){return `<div class="sequence">${a.map(c=>chip(c)).join('')}</div>`}
-function summary(){return `${cfg.length}個 / ${cfg.colors}色 / ${cfg.repeat?'重複あり':'重複なし'} / ${cfg.max?'最大'+cfg.max+'回':'回数無制限'} / ${cfg.time?cfg.time+'秒/手番':'時間制限なし'}`}
-function difficulty(){let possibilities=1;for(let i=0;i<cfg.length;i++)possibilities*=cfg.repeat?cfg.colors:Math.max(1,cfg.colors-i);let score=Math.log10(possibilities)+(cfg.repeat?.35:0)+(cfg.max?Math.max(-.6,(10-cfg.max)*.12):-.8)+(cfg.time?Math.max(0,(90-cfg.time)/100):0);return score<2.5?'EASY':score<4?'NORMAL':score<6?'HARD':'EXTREME'}
-function stopTimer(){clearInterval(interval);interval=null;deadline=0}
-function hideOverlay(){$('overlay').classList.add('hidden');$('board').inert=false}
-function overlay(html){$('board').inert=true;$('dialog').innerHTML=html;$('overlay').classList.remove('hidden');$('dialog').querySelector('button,select')?.focus()}
-function title(){token++;stopTimer();game=null;phase='title';locked=false;draft=[];render();overlay(`<div class="eyebrow">CRACK THE COLOR CODE</div><h2>CHROMA</h2><p class="muted">色を並べて、手がかりを読み解く。<br>ひとりでも、ふたりでも。</p><div class="modes"><button data-mode="solo">1人プレイ</button><button data-mode="duel">対戦プレイ</button></div><div class="settings">${selectHTML('length','答えの個数',[3,4,5,6,7,8],cfg.length)}${selectHTML('colors','使用する色数',[4,5,6,7,8,10],cfg.colors)}${selectHTML('repeat','色の重複',[[0,'重複なし'],[1,'重複あり']],+cfg.repeat)}${selectHTML('max','最大挑戦回数',[[5,'5回'],[8,'8回'],[10,'10回'],[12,'12回'],[15,'15回'],[0,'無制限']],cfg.max)}${selectHTML('time','制限時間 / 各手番',[[0,'なし'],[30,'30秒'],[60,'60秒'],[90,'90秒'],[120,'120秒']],cfg.time)}</div><div class="actions"><span class="badge" id="difficulty"></span></div><p class="error" id="error" aria-live="polite"></p><button class="primary" id="start">ゲーム開始 →</button><p class="muted"><small>対戦はプレイヤー1が先手。先手が当てても後手は同じ回数まで挑戦できます。時間切れも1回に数えます。</small></p>`);document.querySelectorAll('[data-mode]').forEach(b=>{b.onclick=()=>{cfg.mode=b.dataset.mode;updateSettings()}});document.querySelectorAll('.settings select').forEach(s=>s.onchange=()=>{cfg[s.id]=s.id==='repeat'?!!Number(s.value):Number(s.value);updateSettings()});$('start').onclick=start;updateSettings()}
 function selectHTML(id,label,values,val){return `<label>${label}<select id="${id}">${values.map(v=>{const [n,text]=Array.isArray(v)?v:[v,v];return `<option value="${n}" ${n===val?'selected':''}>${text}</option>`}).join('')}</select></label>`}
-function updateSettings(){document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===cfg.mode));$('difficulty').textContent='難易度 '+difficulty();const invalid=!cfg.repeat&&cfg.length>cfg.colors;$('error').textContent=invalid?'重複なしでは、使用色数を答えの個数以上にしてください。':'';$('start').disabled=invalid}
-function start(){token++;stopTimer();game={answers:[null,null],hist:[[],[]],solved:[false,false],player:0,started:0,elapsed:0};locked=false;draft=[];selected=0;if(cfg.mode==='solo'){game.answers[1]=randomAnswer(cfg);game.started=Date.now();hideOverlay();beginTurn()}else{handoff('プレイヤー1へ','相手に画面が見えないことを確認して、秘密の色を設定してください。',()=>setup(0))}}
-function handoff(titleText,text,fn){stopTimer();phase='handoff';draft=[];render();$('history').innerHTML='<p class="muted">交代後に現在のプレイヤーの履歴が表示されます。</p>';overlay(`<div class="eyebrow">PASS THE SCREEN</div><h2>${titleText}</h2><p class="muted">${text}</p><button class="primary" id="ready">準備できた →</button>`);$('ready').onclick=()=>{hideOverlay();fn()}}
-function setup(p){phase='setup';game.player=p;draft=[];selected=0;locked=false;render()}
-function beginTurn(){phase='play';draft=[];selected=0;locked=false;render();if(cfg.time){deadline=Date.now()+cfg.time*1000;tick();interval=setInterval(tick,100)}}
-function tick(){if(phase!=='play'||locked)return;const remain=Math.max(0,deadline-Date.now());$('timer').textContent=(remain/1000).toFixed(1)+'s';$('timer').classList.toggle('timerlow',remain<10000);if(remain<=0)resolveGuess(true)}
-function editable(){return !locked&&(phase==='setup'||phase==='play')}
-function add(c){if(!editable())return;if(phase==='play'&&deadline&&Date.now()>=deadline){resolveGuess(true);return}if(!cfg.repeat&&draft.some((v,i)=>v===c&&i!==selected))return;draft[selected]=c;const next=draft.findIndex(v=>v===undefined);selected=next>=0?next:Math.min(cfg.length-1,selected+1);renderEditor(true)}
-function renderEditor(animate=false){$('slots').innerHTML=Array.from({length:cfg.length},(_,i)=>`<button class="slot ${i===selected?'selected':''}" data-slot="${i}" aria-label="${i+1}番目${draft[i]===undefined?' 未選択':' '+COLORS[draft[i]][0]}">${draft[i]===undefined?'<span class="muted">'+(i+1)+'</span>':chip(draft[i],animate?'pop':'')}</button>`).join('');document.querySelectorAll('[data-slot]').forEach(b=>{b.disabled=!editable();b.onclick=()=>{selected=Number(b.dataset.slot);renderEditor()}});$('palette').innerHTML=COLORS.slice(0,cfg.colors).map((c,i)=>`<button class="colorbtn" data-color="${i}" ${!editable()||(!cfg.repeat&&draft.some((v,j)=>v===i&&j!==selected))?'disabled':''}>${chip(i)}<span>${c[0]}</span></button>`).join('');document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>add(Number(b.dataset.color)));$('submit').disabled=!editable()||Array.from({length:cfg.length},(_,i)=>draft[i]).some(v=>v===undefined);$('remove').disabled=!editable()||draft[selected]===undefined;$('clear').disabled=!editable()||!draft.some(v=>v!==undefined);$('submit').textContent=phase==='setup'?'秘密の色を決定':'予想を確定'}
-function render(){const p=game?.player||0;$('summary').textContent=summary();$('phase').textContent=phase==='setup'?'SET YOUR SECRET':'DECODE THE COLORS';$('turn').textContent=phase==='setup'?`プレイヤー${p+1}：秘密の色を設定`:phase==='play'?(cfg.mode==='duel'?`プレイヤー${p+1}の手番`:'隠された色を推理しよう'):phase==='result'?'ゲーム終了':'色の並びを推理しよう';$('hint').textContent=phase==='setup'?'相手が当てる答えを作成します。決定すると画面から隠れます。':'丸を選んで位置を指定 → 下の色をクリック。すべて埋めたら確定。';const n=game?.hist[p].length||0;$('attempts').textContent=`${n}回 / ${cfg.max?Math.max(0,cfg.max-n)+'回':'∞'}`;$('timer').textContent=phase==='play'&&cfg.time?cfg.time+'s':'—';$('timer').classList.remove('timerlow');$('feedback').innerHTML='';$('players').innerHTML=cfg.mode==='duel'&&game?`<p class="muted">P1：${game.hist[0].length}回　P2：${game.hist[1].length}回</p>`:'';renderEditor();renderHistory()}
-function renderHistory(){const p=game?.player||0;$('historyTitle').textContent=cfg.mode==='duel'?`プレイヤー${p+1}の予想履歴`:'予想の履歴';const hist=game?.hist[p]||[];$('history').innerHTML=hist.length?hist.map((r,i)=>`<div class="row"><small>${i+1}回目</small>${r.timeout?'<span class="muted">時間切れ（失敗）</span>':sequence(r.guess)}<div class="score">${r.timeout?'—':`<span class="hit">${r.hit} HIT</span>　<span class="blow">${r.blow} BLOW</span>`}</div></div>`).reverse().join(''):'<p class="muted">まだ予想がありません。</p>';$('history').scrollTop=0}
-function submit(){if(!editable()||Array.from({length:cfg.length},(_,i)=>draft[i]).some(v=>v===undefined))return;if(phase==='setup'){game.answers[game.player]=draft.slice();if(game.player===0)handoff('設定完了。プレイヤー2へ','秘密の色を隠しました。プレイヤー1は画面から目を離してください。',()=>setup(1));else handoff('両者の設定が完了','プレイヤー1へ交代してください。準備できたら第1ラウンドを開始します。',()=>{game.player=0;game.started=Date.now();beginTurn()});return}resolveGuess(!!deadline&&Date.now()>=deadline)}
-function resolveGuess(timeout){if(phase!=='play'||locked)return;locked=true;stopTimer();hideOverlay();const p=game.player;const r=timeout?{timeout:true,guess:[]}:{...judge(game.answers[1-p],draft),guess:draft.slice(),timeout:false};game.hist[p].push(r);game.solved[p]=r.hit===cfg.length;renderEditor();renderHistory();$('feedback').innerHTML=timeout?'<p class="error">時間切れ。この手番は失敗です。</p>':`<p class="pop score"><span class="hit">${r.hit} HIT</span>　<span class="blow">${r.blow} BLOW</span>${game.solved[p]?'　✦ 正解！':''}</p>`;if(game.solved[p])$('board').classList.add('success');const current=token;setTimeout(()=>{if(current!==token)return;$('board').classList.remove('success');if(cfg.mode==='solo'){if(game.solved[0]||(cfg.max&&game.hist[0].length>=cfg.max))finish();else beginTurn();return}if(p===1&&(game.solved.some(Boolean)||(cfg.max&&game.hist[1].length>=cfg.max))){finish();return}game.player=1-p;handoff(`プレイヤー${game.player+1}へ`,game.solved[0]?'先手が正解しました。後手にも同じ回数の挑戦があります。':'画面を交代してください。準備完了から制限時間が始まります。',beginTurn)},700)}
-function finish(){stopTimer();phase='result';locked=true;game.elapsed=Date.now()-game.started;render();let text;if(cfg.mode==='solo')text=`<div class="eyebrow">${game.solved[0]?'CODE CRACKED':'GAME OVER'}</div><h2>${game.solved[0]?'CLEAR ✦':'FAILED'}</h2><p>正解</p>${sequence(game.answers[1])}<p>挑戦回数：${game.hist[0].length}回<br>経過時間：${formatTime(game.elapsed)}</p>`;else{const winner=game.solved[0]===game.solved[1]?'引き分け':`プレイヤー${game.solved[0]?1:2}の勝ち`;text=`<div class="eyebrow">MATCH RESULT</div><h2>${winner}</h2><p>プレイヤー1の秘密（プレイヤー2が推理）</p>${sequence(game.answers[0])}<p>プレイヤー2の秘密（プレイヤー1が推理）</p>${sequence(game.answers[1])}<p>P1：${game.hist[0].length}回 / P2：${game.hist[1].length}回<br>経過時間：${formatTime(game.elapsed)}</p>`}overlay(text+`<p class="muted">${summary()}</p><div class="actions"><button class="primary" id="again">同じ設定でもう一度</button><button id="change">設定を変更して遊ぶ</button><button id="back">タイトルへ戻る</button></div>`);$('again').onclick=start;$('change').onclick=title;$('back').onclick=title}
 function formatTime(ms){let s=Math.floor(ms/1000);return `${Math.floor(s/60)}分${s%60}秒`}
-$('submit').onclick=submit;$('remove').onclick=()=>{if(editable()){delete draft[selected];renderEditor()}};$('clear').onclick=()=>{if(editable()){draft=[];selected=0;renderEditor()}};$('exit').onclick=()=>{if(phase==='title'||phase==='result'){title();return}overlay('<h2>ゲームを終了？</h2><p class="muted">現在のゲームの記録は破棄されます。制限時間はこの確認中も進みます。</p><div class="actions"><button id="cancel">続ける</button><button id="quit">タイトルへ戻る</button></div>');$('cancel').onclick=hideOverlay;$('quit').onclick=title};document.addEventListener('keydown',e=>{if(!$('overlay').classList.contains('hidden')||!editable())return;if(e.key==='Enter'){e.preventDefault();submit()}else if(e.key==='Backspace'){e.preventDefault();delete draft[selected];renderEditor()}});title();
-</script></html>
+
+const $ = id => document.getElementById(id);
+const VERSION = 3, LEGACY_WITH_AIDS = 2, LEGACY_VERSION = 1;
+const MAX_ATTEMPTS = Number.MAX_SAFE_INTEGER;
+const MAX_SECONDS = Math.floor(Number.MAX_SAFE_INTEGER / 1000);
+const COLOR_COUNTS = COLORS.map((_,i)=>i+1);
+const DEFAULT_AIDS = {memoEnabled:true,marksEnabled:true};
+const TOGGLES = [[1,'ON'],[0,'OFF']];
+const KEYS = {settings:'chroma.settings', active:'chroma.active', records:'chroma.records'};
+const REPEATS = [[0,'重複なし'],[1,'重複あり']];
+const LEVELS = ['EASY','NORMAL','HARD','EXTREME'];
+const MODES = {solo:'1人プレイ', duel:'対戦プレイ'};
+const OUTCOMES = {clear:'クリア', failed:'失敗', p1:'プレイヤー1の勝ち', p2:'プレイヤー2の勝ち', draw:'引き分け'};
+const STATES = ['不明','確定','除外'], MARKS = ['？','✓','×'];
+const FEEDBACK_MS = 700, CHECKPOINT_MS = 1000;
+const ICONS = {
+  help:'<path d="M9 18h6M10 22h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7"/>',
+  trophy:'<path d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v5m-4 2h8"/>',
+  pin:'<path d="m14 3 7 7-4 1-3 3v4l-2 2-8-8 2-2h4l3-3 1-4ZM8 16l-5 5"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 4H6a2 2 0 0 0-2 2v10"/>',
+  drag:'<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.3"/>',
+  trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
+  down:'<path d="m6 9 6 6 6-6"/>', up:'<path d="m6 15 6-6 6 6"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>',
+  reset:'<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/>'
+};
+const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+const icon = (name,label,attrs='') => `<button type="button" class="icon ${name}" title="${label}" aria-label="${label}" ${attrs}>${svg(name)}</button>`;
+const setIcon = (el,name,label) => {
+  el.innerHTML = svg(name);
+  el.title = label;
+  el.setAttribute('aria-label',label);
+};
+const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const int = (v,min,max) => Number.isSafeInteger(v) && v >= min && v <= max;
+const milliseconds = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= Number.MAX_SAFE_INTEGER;
+const unique = list => new Set(list).size === list.length;
+const space = c => c.length > c.colors && (!c.answerRepeat || !c.guessRepeat);
+const modeName = c => MODES[c.mode];
+const repeatName = v => v ? 'あり' : 'なし';
+const blank = c => Array(c.length).fill(null);
+const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('');
+
+function validSettings(c,legacy=false) {
+  if (!object(c) || !['solo','duel'].includes(c.mode) ||
+      typeof c.answerRepeat!=='boolean' || typeof c.guessRepeat!=='boolean' ||
+      typeof c.memoEnabled!=='boolean' || typeof c.marksEnabled!=='boolean') return false;
+  if (legacy) {
+    return int(c.length,3,8) && [4,5,6,7,8,10].includes(c.colors) && c.colors<=COLORS.length &&
+      [0,5,8,10,12,15].includes(c.max) && [0,30,60,90,120].includes(c.time);
+  }
+  return int(c.colors,1,COLORS.length) && int(c.length,1,c.colors) &&
+    int(c.max,0,MAX_ATTEMPTS) && int(c.time,0,MAX_SECONDS);
+}
+function validColors(a,c,repeat,partial=false) {
+  if (!Array.isArray(a) || a.length !== c.length ||
+      !a.every(v => (partial && v === null) || int(v,0,c.colors-1))) return false;
+  return repeat || unique(a.filter(v=>v!==null));
+}
+function validPlayer(p,c,answer) {
+  if (!object(p) || !Array.isArray(p.hist) || (c.max && p.hist.length>c.max) ||
+      !Array.isArray(p.pins) || !unique(p.pins) || !p.pins.every(v=>int(v,1,p.hist.length)) ||
+      typeof p.solved !== 'boolean' || (!answer && p.hist.length)) return false;
+  const validMemo = c.memoEnabled ? typeof p.memo==='string' && typeof p.folded==='boolean'
+    : !('memo' in p) && !('folded' in p);
+  const validMarks = c.marksEnabled ? Array.isArray(p.marks) && p.marks.length===c.colors && p.marks.every(v=>int(v,0,2))
+    : !('marks' in p);
+  if (!validMemo || !validMarks) return false;
+  let solved = false;
+  for (const [i,row] of p.hist.entries()) {
+    if (!object(row) || row.id!==i+1 || typeof row.timeout!=='boolean' || solved) return false;
+    if (row.timeout) {
+      if (!c.time || !Array.isArray(row.guess) || row.guess.length || row.hit!==null || row.blow!==null) return false;
+      continue;
+    }
+    if (!validColors(row.guess,c,c.guessRepeat)) return false;
+    const {hit,blow} = judge(answer,row.guess);
+    if (row.hit!==hit || row.blow!==blow) return false;
+    solved = hit===c.length;
+  }
+  return p.solved===solved;
+}
+function terminal(g) {
+  const [p1,p2] = g.players;
+  return g.cfg.mode==='solo'
+    ? p1.solved || (g.cfg.max>0 && p1.hist.length===g.cfg.max)
+    : p1.hist.length===p2.hist.length && (p1.solved || p2.solved || (g.cfg.max>0 && p2.hist.length===g.cfg.max));
+}
+function outcome(g) {
+  const [a,b] = g.players;
+  if (g.cfg.mode==='solo') return a.solved ? 'clear' : 'failed';
+  return a.solved===b.solved ? 'draw' : a.solved ? 'p1' : 'p2';
+}
+function validGame(g) {
+  if (!object(g) || ![VERSION,LEGACY_WITH_AIDS].includes(g.version) ||
+      typeof g.id!=='string' || !/^[\da-f]{32}$/.test(g.id) ||
+      !validSettings(g.cfg,g.version===LEGACY_WITH_AIDS) || space(g.cfg) || !int(g.started,1,8640000000000000) ||
+      !milliseconds(g.elapsed) || !milliseconds(g.remaining) || g.remaining>g.cfg.time*1000 ||
+      !milliseconds(g.feedback) || g.feedback>FEEDBACK_MS ||
+      !int(g.player,0,g.cfg.mode==='solo'?0:1) || !int(g.selected,0,g.cfg.length-1) ||
+      !['handoff','setup','play','feedback','result'].includes(g.phase) ||
+      !Array.isArray(g.answers) || g.answers.length!==2 ||
+      !g.answers.every(a=>a===null || validColors(a,g.cfg,g.cfg.answerRepeat)) ||
+      !Array.isArray(g.players) || g.players.length!==2 ||
+      !g.players.every((p,i)=>validPlayer(p,g.cfg,g.answers[1-i])) ||
+      !validColors(g.draft,g.cfg,g.phase==='setup'?g.cfg.answerRepeat:g.cfg.guessRepeat,true)) return false;
+  const [p1,p2] = g.players, a = p1.hist.length, b = p2.hist.length;
+  const duel = g.cfg.mode==='duel';
+  if (!duel && (g.answers[0]!==null || g.answers[1]===null || b || ['handoff','setup'].includes(g.phase))) return false;
+  if (duel && (a<b || a>b+1)) return false;
+  if (g.phase==='handoff' ? !['setup','play'].includes(g.next) : g.next!==null) return false;
+  if (g.phase!=='feedback' && g.feedback!==0) return false;
+  const settingSecret = g.phase==='setup' || (g.phase==='handoff' && g.next==='setup');
+  if (settingSecret) {
+    if (a || b || g.elapsed || g.remaining || g.answers[1]!==null ||
+        (g.player===0 ? g.answers[0]!==null : g.answers[0]===null)) return false;
+  } else if (g.answers[1]===null || (duel && g.answers[0]===null)) return false;
+  if (g.phase==='play' || (g.phase==='handoff' && !settingSecret)) {
+    if (terminal(g) || (duel && (g.player===0 ? a!==b : a!==b+1))) return false;
+  }
+  if (g.phase==='feedback') {
+    if (!g.players[g.player].hist.length || (duel && (g.player===0 ? a!==b+1 : a!==b))) return false;
+  }
+  if (g.phase==='result') {
+    return terminal(g) && int(g.ended,g.started,8640000000000000) && g.result===outcome(g);
+  }
+  return g.ended===null && g.result===null;
+}
+function decodeSettings(data) {
+  if (!object(data) || !object(data.settings) ||
+      ![VERSION,LEGACY_WITH_AIDS,LEGACY_VERSION].includes(data.version)) return null;
+  const cfg = data.version===LEGACY_VERSION ? {...data.settings,...DEFAULT_AIDS} : {...data.settings};
+  if (!int(cfg.colors,1,Number.MAX_SAFE_INTEGER) || !int(cfg.length,1,Number.MAX_SAFE_INTEGER)) return null;
+  cfg.colors = Math.min(cfg.colors,COLORS.length);
+  cfg.length = Math.min(cfg.length,cfg.colors);
+  return validSettings(cfg) ? cfg : null;
+}
+function decodeGame(data) {
+  if (!object(data) || !object(data.cfg)) return null;
+  const g = data.version===LEGACY_VERSION
+    ? {...data,version:LEGACY_WITH_AIDS,cfg:{...data.cfg,...DEFAULT_AIDS}} : data;
+  return validGame(g) ? g : null;
+}
+function decodeRecords(data) {
+  if (!object(data) || ![VERSION,LEGACY_WITH_AIDS,LEGACY_VERSION].includes(data.version) ||
+      !Array.isArray(data.games)) return null;
+  // Version 3 archives can contain untouched games played under the original limits.
+  const versions = data.version===VERSION ? [VERSION,LEGACY_WITH_AIDS] : [data.version];
+  if (!data.games.every(g=>object(g) && versions.includes(g.version))) return null;
+  const games = data.games.map(decodeGame);
+  return games.every(g=>g?.phase==='result') && unique(games.map(g=>g.id)) ? games : null;
+}
+
+let settings = {mode:'solo',length:Math.min(4,COLORS.length),colors:Math.min(6,COLORS.length),answerRepeat:false,guessRepeat:true,max:10,time:0,...DEFAULT_AIDS};
+let game = null, saved = null, records = [];
+let archiveReadable = true, page = 'title', resumeGate = false;
+let composition = false, drag = null, confirmAction = null, helpOpener = null;
+let lastClock = null, lastCheckpoint = 0, memoSave = 0, pageAway = false, frozen = false;
+const notices = new Set();
+
+function notify(message) {
+  if (notices.has(message)) return;
+  notices.add(message);
+  $('notice').textContent = [...notices].join(' ');
+  placeNotice();
+  $('notice').classList.remove('hidden');
+}
+function readStore(key,decode,message) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw===null) return null;
+    const value = decode(JSON.parse(raw));
+    if (value!==null) return value;
+  } catch {}
+  notify(message);
+  return null;
+}
+function writeStore(key,value,message) {
+  try {
+    if (value===null) localStorage.removeItem(key);
+    else localStorage.setItem(key,JSON.stringify(value));
+    return true;
+  } catch {
+    notify(message);
+    return false;
+  }
+}
+const RECORD_ERROR = '戦績を保存できませんでした。ブラウザの保存容量と設定を確認してください。';
+const ACTIVE_ERROR = 'ゲームを端末に保存できませんでした。このページを閉じると続きが失われる場合があります。';
+function checkpoint() {
+  clearTimeout(memoSave);
+  memoSave = 0;
+  if (!game) return;
+  saved = game;
+  writeStore(KEYS.active,game,ACTIVE_ERROR);
+  lastCheckpoint = performance.now();
+}
+function saveRecords(next) {
+  if (!archiveReadable) {
+    notify('既存の戦績データを読み込めないため、戦績を書き換えられません。');
+    return false;
+  }
+  if (!writeStore(KEYS.records,{version:VERSION,games:next},RECORD_ERROR)) return false;
+  records = next;
+  return true;
+}
+function archiveResult(result) {
+  if (!records.some(r=>r.id===result.id) && !saveRecords([...records,result])) return false;
+  if (saved?.id===result.id) {
+    saved = null;
+    writeStore(KEYS.active,null,ACTIVE_ERROR);
+  }
+  return true;
+}
+function load() {
+  const stored = readStore(KEYS.settings,decodeSettings,'ゲーム設定を読み込めませんでした。');
+  if (stored) settings = stored;
+  saved = readStore(KEYS.active,decodeGame,'中断したゲームを読み込めませんでした。');
+  const archive = readStore(KEYS.records,decodeRecords,'戦績を読み込めませんでした。');
+  if (archive) records = archive;
+  else {
+    try { archiveReadable = localStorage.getItem(KEYS.records)===null; }
+    catch { archiveReadable = false; }
+  }
+  if (saved?.phase==='result') archiveResult(saved);
+}
+
+const aidSummary = c => `メモ ${c.memoEnabled?'ON':'OFF'} / 推理マーク ${c.marksEnabled?'ON':'OFF'}`;
+function summary(c) {
+  return `${c.length}個 / ${c.colors}色 / 正解の重複 ${repeatName(c.answerRepeat)} / 予想の重複 ${repeatName(c.guessRepeat)} / ${c.max?'最大'+c.max+'回':'回数無制限'} / ${c.time?c.time+'秒/手番':'時間制限なし'}`;
+}
+function difficulty(c) {
+  let logPossibilities = c.answerRepeat ? c.length*Math.log10(c.colors) : 0;
+  if (!c.answerRepeat) {
+    for (let i=0;i<c.length;i++) logPossibilities += Math.log10(Math.max(1,c.colors-i));
+  }
+  const score = logPossibilities + (c.answerRepeat ? .35:0) +
+    (c.guessRepeat ? 0:.15) + (c.max ? Math.max(-.6,(10-c.max)*.12):-.8) +
+    (c.time ? Math.max(0,(90-c.time)/100):0);
+  return LEVELS[score<2.5?0:score<4?1:score<6?2:3];
+}
+function randomAnswer(c) {
+  const pool = Array.from({length:c.colors},(_,i)=>i);
+  return Array.from({length:c.length},()=>{
+    const i = Math.floor(Math.random()*pool.length);
+    return c.answerRepeat ? pool[i] : pool.splice(i,1)[0];
+  });
+}
+function screen(html,wide=false) {
+  const dialog = $('screen');
+  dialog.classList.toggle('wide',wide);
+  document.body.append($('notice'));
+  dialog.innerHTML = html;
+  if (!dialog.open) dialog.showModal();
+  placeNotice();
+  dialog.scrollTop = 0;
+  dialog.querySelector('[autofocus],button,select')?.focus();
+}
+function placeNotice() {
+  const target = $('confirm').open ? $('confirm') : $('help').open ? $('help') : $('screen').open ? $('screen') : document.body;
+  target.append($('notice'));
+}
+function heading(eyebrow,title,buttons='') {
+  return `<div class="dialog-heading"><div><div class="eyebrow">${eyebrow}</div><h2 id="screenTitle">${title}</h2></div><div class="tools">${buttons}</div></div>`;
+}
+const attemptLabel = g => g.cfg.mode==='solo'
+  ? `${g.players[0].hist.length}回`
+  : `P1 ${g.players[0].hist.length}回 / P2 ${g.players[1].hist.length}回`;
+
+const NUMBER_FIELDS = {
+  colors:{label:'使用する色数',unit:'色',min:1,max:()=>COLORS.length},
+  length:{label:'答えの個数',unit:'個',min:1,max:c=>c.colors},
+  max:{label:'最大挑戦回数',unit:'回',min:0,max:()=>MAX_ATTEMPTS,zero:'無制限'},
+  time:{label:'手番の制限時間',unit:'秒',min:0,max:()=>MAX_SECONDS,zero:'制限なし'}
+};
+const SWITCH_FIELDS = {
+  answerRepeat:{label:'正解の色の重複',off:'なし',on:'あり'},
+  guessRepeat:{label:'予想の色の重複',off:'なし',on:'あり'},
+  memoEnabled:{label:'ゲーム内メモ',off:'OFF',on:'ON'},
+  marksEnabled:{label:'推理マーク',off:'OFF',on:'ON'}
+};
+const stepButton = (key,amount) => {
+  const sign = amount>0 ? '+' : '−';
+  const text = Math.abs(amount)===1 ? sign : sign+Math.abs(amount);
+  const {label,unit} = NUMBER_FIELDS[key];
+  return `<button type="button" data-step="${key}" data-delta="${amount}" aria-label="${label}を${Math.abs(amount)}${unit}${amount>0?'増やす':'減らす'}">${text}</button>`;
+};
+function numberField(key) {
+  const {label,unit,zero} = NUMBER_FIELDS[key];
+  return `<div class="number-setting"><label for="${key}">${label}</label>
+    <div class="stepper">${stepButton(key,-1)}
+      <input id="${key}" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="${settings[key]}"
+        aria-describedby="${key}-hint"><span class="step-unit" aria-hidden="true">${unit}</span>
+      ${stepButton(key,1)}
+    </div>
+    ${zero?`<div class="quick-steps" role="group" aria-label="${label}の高速調整">
+      ${[-10,-5,5,10].map(amount=>stepButton(key,amount)).join('')}
+    </div>`:''}
+    <small id="${key}-hint" class="number-hint${zero?' limit-hint':''}"></small></div>`;
+}
+function switchField(key) {
+  const {label} = SWITCH_FIELDS[key];
+  return `<button type="button" class="setting-switch" id="${key}" role="switch" aria-labelledby="${key}-label">
+    <span id="${key}-label">${label}</span><span class="switch-control"><span class="switch-state"></span><span class="switch-track" aria-hidden="true"></span></span>
+  </button>`;
+}
+const category = (name,contents,extra='') =>
+  `<section class="setting-card ${extra}"><h3 class="eyebrow">${name}</h3>${contents}</section>`;
+
+let lengthBeforeColorEdit = null;
+function title() {
+  stopHold();
+  lengthBeforeColorEdit = null;
+  advanceClock();
+  if (game && game.phase!=='result') checkpoint();
+  game = null;
+  page = 'title';
+  resumeGate = false;
+  lastClock = null;
+  conceal();
+  const resume = saved && saved.phase!=='result';
+  const recovery = saved?.phase==='result';
+  screen(heading('CRACK THE COLOR CODE','CHROMA',
+    icon('help','ルール説明','id="helpTitleButton"')+icon('trophy','戦績','id="showRecords"'))+
+    `<p class="muted title-intro">色を並べて、手がかりを読み解く。<br>ひとりでも、ふたりでも。</p>
+    ${resume?`<div class="resume"><p class="muted">${modeName(saved.cfg)} ・ ${saved.cfg.length}個 / ${saved.cfg.colors}色<br>挑戦 ${attemptLabel(saved)} ・ 経過 ${formatTime(saved.elapsed)}<br>${aidSummary(saved.cfg)}</p><button id="resume">ゲームを再開</button></div>`:''}
+    ${recovery?'<div class="resume"><button id="recoverResult">前回の結果を開く</button></div>':''}
+    <div class="settings-grid">
+      ${category('GAME MODE','<div class="modes"><button type="button" data-mode="solo">1人プレイ</button><button type="button" data-mode="duel">対戦プレイ</button></div>','mode-card')}
+      ${category('COLOR SETTINGS',
+        '<div class="numbers">'+numberField('colors')+numberField('length')+'</div>'+
+        `<ul class="color-preview" aria-label="使用色のプレビュー" aria-describedby="previewHint">
+          ${COLORS.map(([name],i)=>`<li><button type="button" class="preview-choice" data-color-count="${i+1}"
+            aria-label="${i+1}色に設定（${name}）">${chip(i)}<span>${name}</span></button></li>`).join('')}
+        </ul><small class="preview-hint" id="previewHint">色を選択して使用色数を変更</small>`)}
+      ${category('GAME LIMITS',
+        '<div class="numbers limit-fields">'+numberField('max')+numberField('time')+'</div>')}
+      ${category('RULE SETTINGS',switchField('answerRepeat')+switchField('guessRepeat'))}
+      ${category('DEDUCTION TOOLS',switchField('memoEnabled')+switchField('marksEnabled'))}
+    </div>
+    <div class="start-bar"><span class="badge" id="difficulty"></span><button type="button" class="primary" id="start">ゲーム開始 →</button></div>
+    <p class="error hidden" id="error" aria-live="polite"></p>
+    <p class="muted title-note"><small>対戦はプレイヤー1が先手。先手が当てても後手は同じ回数まで挑戦できます。時間切れも1回に数えます。</small></p>`,true);
+  $('helpTitleButton').onclick = openHelp;
+  $('showRecords').onclick = showRecords;
+  if (resume) $('resume').onclick = resumeGame;
+  if (recovery) $('recoverResult').onclick = ()=>{game=saved;page='game';finish();};
+  $('screen').querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+    settings.mode = b.dataset.mode;
+    saveSettings();
+  });
+  for (const key of Object.keys(SWITCH_FIELDS)) {
+    $(key).onclick = ()=>{
+      settings[key] = !settings[key];
+      saveSettings();
+    };
+  }
+  for (const key of Object.keys(NUMBER_FIELDS)) {
+    const field = $(key);
+    field.onfocus = ()=>{if (key==='colors') lengthBeforeColorEdit = settings.length;};
+    field.oninput = e=>{if (!e.isComposing) editNumber(key,false);};
+    field.onchange = ()=>editNumber(key,true);
+    field.onblur = ()=>{
+      editNumber(key,true);
+      if (key==='colors') lengthBeforeColorEdit = null;
+    };
+    field.onkeydown = e=>{
+      if (e.key==='Enter' && !e.isComposing && e.keyCode!==229 && !composition) {
+        e.preventDefault();
+        field.blur();
+      }
+    };
+  }
+  for (const button of $('screen').querySelectorAll('[data-color-count]')) {
+    button.onclick = ()=>setNumber('colors',Number(button.dataset.colorCount));
+  }
+  for (const button of $('screen').querySelectorAll('[data-step]')) {
+    button.onpointerdown = e=>beginHold(e,button);
+    button.onlostpointercapture = e=>{if (heldStep?.pointer===e.pointerId) stopHold();};
+    button.onpointerleave = e=>{if (e.pointerType==='mouse' && heldStep?.pointer===e.pointerId) stopHold();};
+    button.oncontextmenu = e=>e.preventDefault();
+    button.onclick = e=>{
+      if (e.detail && skipStepClick===button) {
+        skipStepClick = null;
+        return;
+      }
+      adjustStep(button);
+    };
+  }
+  $('start').onclick = ()=>{
+    for (const key of Object.keys(NUMBER_FIELDS)) editNumber(key,true);
+    requestStart(settings);
+  };
+  updateSettings();
+}
+function editNumber(key,commit) {
+  if (page!=='title' || !$(key)) return;
+  const field = $(key), raw = field.value.trim();
+  const n = /^\d+$/.test(raw) ? Number(raw) : NaN;
+  const limits = NUMBER_FIELDS[key];
+  const max = limits.max(settings);
+  const valid = int(n,limits.min,max);
+  field.setAttribute('aria-invalid',!commit && raw!=='' && !valid);
+  if (valid || (commit && Number.isSafeInteger(n) && key!=='time')) {
+    setNumber(key,Math.min(max,Math.max(limits.min,n)),commit?null:key);
+  }
+  if (commit) field.value = settings[key];
+}
+function setNumber(key,value,edited=null) {
+  if (settings[key]===value) return;
+  settings[key] = value;
+  const length = key==='colors' ? (lengthBeforeColorEdit ?? settings.length) : settings.length;
+  settings.length = Math.min(length,settings.colors);
+  saveSettings(edited);
+}
+let heldStep = null, skipStepClick = null;
+function adjustStep(button) {
+  if (page!=='title' || !button.isConnected || button.disabled) return;
+  const key = button.dataset.step;
+  const delta = Number(button.dataset.delta);
+  const {min,max} = NUMBER_FIELDS[key];
+  const current = settings[key], top = max(settings);
+  const value = delta>0 ? current+Math.min(delta,top-current) : Math.max(min,current+delta);
+  setNumber(key,value);
+}
+function stopHold() {
+  if (!heldStep) return;
+  clearTimeout(heldStep.timer);
+  heldStep = null;
+}
+function beginHold(e,button) {
+  if (!e.isPrimary || e.button!==0 || button.disabled) return;
+  stopHold();
+  skipStepClick = null;
+  const press = {pointer:e.pointerId,timer:null};
+  heldStep = press;
+  const repeat = ()=>{
+    if (heldStep!==press || button.disabled || !button.isConnected || !$('screen').open ||
+        $('help').open || $('confirm').open || document.hidden) {
+      stopHold();
+      return;
+    }
+    skipStepClick = button;
+    adjustStep(button);
+    if (button.disabled) stopHold();
+    else press.timer = setTimeout(repeat,85);
+  };
+  press.timer = setTimeout(repeat,380);
+}
+for (const type of ['pointerup','pointercancel']) {
+  window.addEventListener(type,e=>{if (heldStep?.pointer===e.pointerId) stopHold();},true);
+}
+window.addEventListener('blur', stopHold);
+document.addEventListener('visibilitychange',()=>{if (document.hidden) stopHold();});
+
+function saveSettings(edited=null) {
+  writeStore(KEYS.settings,{version:VERSION,settings},'ゲーム設定を保存できませんでした。');
+  updateSettings(edited);
+}
+function updateSettings(edited=null) {
+  $('screen').querySelectorAll('[data-mode]').forEach(b=>{
+    const active = b.dataset.mode===settings.mode;
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',active);
+  });
+  for (const [key,{min,max,zero,unit}] of Object.entries(NUMBER_FIELDS)) {
+    if (key!==edited) {
+      $(key).value = settings[key];
+      $(key).setAttribute('aria-invalid','false');
+    }
+    const hint = $(key+'-hint');
+    hint.textContent = zero ? (settings[key]===0 ? zero : '') : `${min}〜${max(settings)}${unit}`;
+  }
+  for (const b of $('screen').querySelectorAll('[data-step]')) {
+    const key = b.dataset.step, {min,max} = NUMBER_FIELDS[key];
+    b.disabled = Number(b.dataset.delta)<0 ? settings[key]<=min : settings[key]>=max(settings);
+  }
+  for (const [key,{on,off}] of Object.entries(SWITCH_FIELDS)) {
+    const b = $(key);
+    b.setAttribute('aria-checked',settings[key]);
+    b.querySelector('.switch-state').textContent = settings[key]?on:off;
+  }
+  for (const button of $('screen').querySelectorAll('[data-color-count]')) {
+    const count = Number(button.dataset.colorCount);
+    button.parentElement.classList.toggle('unused',count>settings.colors);
+    button.setAttribute('aria-pressed',count===settings.colors);
+  }
+  $('difficulty').textContent = '難易度 '+difficulty(settings);
+  const invalid = !validSettings(settings);
+  $('error').classList.toggle('hidden',!invalid);
+  $('error').textContent = invalid ? 'ゲーム設定の値を確認してください。' : '';
+  $('start').disabled = invalid;
+}
+function requestStart(c) {
+  const cfg = {...c,length:Math.min(c.length,c.colors)};
+  if (!validSettings(cfg)) return;
+  if (saved) ask('新しいゲームを開始しますか？','現在保存されているゲームは、新しいゲームで上書きされます。',()=>start(cfg),'開始する');
+  else start(cfg);
+}
+function start(c) {
+  const newPlayer = () => ({
+    hist:[],solved:false,pins:[],
+    ...(c.memoEnabled ? {memo:'',folded:false} : {}),
+    ...(c.marksEnabled ? {marks:Array(c.colors).fill(0)} : {})
+  });
+  game = {version:VERSION,id:uid(),cfg:{...c},started:Date.now(),ended:null,result:null,
+    phase:'handoff',next:'setup',player:0,answers:[null,null],players:[newPlayer(),newPlayer()],
+    draft:blank(c),selected:0,remaining:0,elapsed:0,feedback:0};
+  page = 'game';
+  resumeGate = false;
+  if (c.mode==='solo') {
+    game.answers[1] = randomAnswer(c);
+    beginTurn();
+  } else handoff(0,'setup');
+}
+function resumeGame() {
+  if (!saved || saved.phase==='result') return;
+  game = saved;
+  page = 'game';
+  if (game.cfg.mode==='duel') {
+    resumeGate = true;
+    showHandoff();
+  } else showPlay();
+}
+function conceal() {
+  composition = false;
+  cancelDrag();
+  $('main').classList.add('hidden');
+  if (document.activeElement instanceof HTMLElement && $('main').contains(document.activeElement)) document.activeElement.blur();
+  for (const id of ['slots','palette','history','marks','feedback','players']) $(id).textContent = '';
+  $('memo').value = '';
+  $('memoSize').value = '130';
+  $('memo').style.height = '';
+  $('board').classList.remove('success');
+}
+function handoff(player,next) {
+  Object.assign(game,{phase:'handoff',next,player,draft:blank(game.cfg),selected:0,remaining:0,feedback:0});
+  checkpoint();
+  showHandoff();
+}
+function showHandoff() {
+  lastClock = null;
+  conceal();
+  const setting = game.phase==='setup' || game.next==='setup';
+  const text = resumeGate ? '続きから再開します。相手に画面が見えていないことを確認してください。'
+    : setting ? '相手に画面が見えていないことを確認して、秘密の色を設定してください。'
+    : game.players[0].solved ? '先手が正解しました。後手にも同じ回数の挑戦があります。'
+    : '画面を交代してください。準備完了から制限時間が始まります。';
+  screen(heading('PASS THE SCREEN',`プレイヤー${game.player+1}へ`)+
+    `<p class="muted">${text}</p><div class="actions"><button class="primary" id="ready">準備できた →</button><button id="handoffBack">タイトルへ</button>${icon('help','ルール説明','id="handoffHelp"')}</div>`);
+  $('handoffBack').onclick = title;
+  $('handoffHelp').onclick = openHelp;
+  $('ready').onclick = ()=>{
+    resumeGate = false;
+    if (game.phase!=='handoff') showPlay();
+    else if (game.next==='setup') setup();
+    else beginTurn();
+  };
+}
+function setup() {
+  Object.assign(game,{phase:'setup',next:null});
+  checkpoint();
+  showPlay();
+}
+function beginTurn() {
+  Object.assign(game,{phase:'play',next:null,draft:blank(game.cfg),selected:0,
+    remaining:game.cfg.time*1000,feedback:0});
+  checkpoint();
+  showPlay();
+}
+function showPlay() {
+  if ($('screen').open) {
+    $('screen').close();
+    placeNotice();
+    $('screen').textContent = '';
+  }
+  $('main').classList.remove('hidden');
+  render();
+  if ((game.phase==='play' || game.phase==='setup') &&
+      (!$('main').contains(document.activeElement) || document.activeElement.disabled)) {
+    $('slots').children[game.selected].focus({preventScroll:true});
+  }
+  lastClock = clockRunning() ? performance.now() : null;
+}
+
+function clockRunning() {
+  return game && page==='game' && !resumeGate && !pageAway && !frozen && !document.hidden &&
+    !$('screen').open && !$('help').open && !$('confirm').open &&
+    (game.phase==='play' || game.phase==='feedback');
+}
+function paintTime() {
+  const active = game?.phase==='play' && game.cfg.time;
+  $('timer').textContent = active ? (Math.ceil(game.remaining/100)/10).toFixed(1)+'s' : '—';
+  $('timer').classList.toggle('timerlow',!!active && game.remaining<10000);
+}
+function advanceClock() {
+  const now = performance.now();
+  if (!clockRunning()) { lastClock=null; return; }
+  const delta = Math.max(0,lastClock===null ? 0 : now-lastClock);
+  lastClock = now;
+  if (game.phase==='feedback') {
+    game.feedback = Math.max(0,game.feedback-delta);
+    if (game.feedback===0) afterFeedback();
+    return;
+  }
+  const timed = game.cfg.time>0;
+  game.elapsed += timed ? Math.min(game.remaining,delta) : delta;
+  if (timed) game.remaining = Math.max(0,game.remaining-delta);
+  paintTime();
+  if (timed && game.remaining===0) resolveGuess(true);
+}
+function pausePage() {
+  lastClock = null;
+  cancelDrag();
+  if (game && game.phase!=='result') checkpoint();
+}
+function editable() {
+  return page==='game' && !resumeGate && !document.hidden &&
+    !$('screen').open && !$('confirm').open && !$('help').open &&
+    (game?.phase==='setup' || game?.phase==='play');
+}
+function inputReady() {
+  if (!editable()) return false;
+  advanceClock();
+  return editable();
+}
+function permits(c) {
+  const repeat = game.phase==='setup' ? game.cfg.answerRepeat : game.cfg.guessRepeat;
+  return repeat || !game.draft.some((v,i)=>v===c && i!==game.selected);
+}
+function add(c) {
+  if (!inputReady() || !int(c,0,game.cfg.colors-1) || !permits(c)) return;
+  const changed = game.selected;
+  game.draft[changed] = c;
+  for (let offset=1;offset<game.cfg.length;offset++) {
+    const next = (changed+offset)%game.cfg.length;
+    if (game.draft[next]===null) { game.selected=next; break; }
+  }
+  renderEditor(changed);
+  checkpoint();
+}
+function selectSlot(i) {
+  if (!inputReady()) return;
+  game.selected = (i+game.cfg.length)%game.cfg.length;
+  renderEditor();
+  checkpoint();
+}
+function erase(all) {
+  if (!inputReady()) return;
+  if (all) {
+    game.draft = blank(game.cfg);
+    game.selected = 0;
+  } else game.draft[game.selected] = null;
+  renderEditor();
+  checkpoint();
+}
+function renderEditor(changed=-1) {
+  const {cfg,draft,selected,phase} = game;
+  const can = phase==='setup' || phase==='play';
+  const restoreSlotFocus = $('slots').contains(document.activeElement);
+  $('slots').innerHTML = draft.map((c,i)=>`<button class="slot ${i===selected?'selected':''}" data-slot="${i}"
+    aria-pressed="${i===selected}" aria-label="${i+1}番目 ${c===null?'未選択':COLORS[c][0]}" ${can?'':'disabled'}>
+    ${c===null?`<span class="muted">${i+1}</span>`:chip(c,i===changed?'pop':'')}</button>`).join('');
+  $('palette').innerHTML = COLORS.slice(0,cfg.colors).map(([name],i)=>`<button class="colorbtn" data-color="${i}"
+    ${can&&permits(i)?'':'disabled'}>${chip(i)}<span>${name}</span></button>`).join('');
+  $('submit').disabled = !can || draft.includes(null);
+  $('clear').disabled = !can || draft.every(c=>c===null);
+  $('remove').disabled = !can || draft[selected]===null;
+  $('submit').textContent = phase==='setup' ? '秘密の色を決定' : '予想を確定';
+  if (restoreSlotFocus && can) $('slots').children[selected].focus({preventScroll:true});
+}
+function render() {
+  const {cfg,player,phase,players} = game;
+  const setupPhase = phase==='setup', duel = cfg.mode==='duel';
+  $('summary').textContent = summary(cfg);
+  $('phase').textContent = setupPhase?'SET YOUR SECRET':'DECODE THE COLORS';
+  $('turn').textContent = setupPhase ? `プレイヤー${player+1}：秘密の色を設定`
+    : duel ? `プレイヤー${player+1}の手番` : '隠された色を推理しよう';
+  $('hint').textContent = setupPhase ? '相手が当てる答えを作成します。決定すると画面から隠れます。'
+    : '丸を選んで位置を指定 → 下の色をクリック。すべて埋めたら確定。';
+  $('players').textContent = duel ? attemptLabel(game) : '';
+  const n = players[player].hist.length;
+  $('attempts').textContent = `${n}回 / ${cfg.max?Math.max(0,cfg.max-n)+'回':'∞'}`;
+  $('deduction').classList.toggle('hidden',setupPhase);
+  paintTime();
+  renderEditor();
+  if (!setupPhase) {
+    renderHistory();
+    renderAids();
+  }
+  if (phase==='feedback') {
+    const hist = players[player].hist;
+    const row = hist[hist.length-1];
+    $('feedback').innerHTML = row.timeout ? '<p class="error">時間切れ。この手番は失敗です。</p>'
+      : `<p class="pop score">${scoreText(row)}${players[player].solved?'　✦ 正解！':''}</p>`;
+  } else $('feedback').textContent = '';
+  $('board').classList.toggle('success',phase==='feedback' && players[player].solved);
+}
+function submit() {
+  if (!inputReady() || game.draft.includes(null)) return;
+  if (game.phase==='setup') {
+    game.answers[game.player] = game.draft.slice();
+    if (game.player===0) handoff(1,'setup');
+    else handoff(0,'play');
+    return;
+  }
+  resolveGuess(false);
+}
+function resolveGuess(timeout) {
+  if (game.phase!=='play') return;
+  const p = game.players[game.player];
+  const id = p.hist.length+1;
+  const row = timeout ? {id,timeout:true,guess:[],hit:null,blow:null} :
+    {id,timeout:false,guess:game.draft.slice(),...judge(game.answers[1-game.player],game.draft)};
+  p.hist.push(row);
+  p.solved = row.hit===game.cfg.length;
+  game.phase = 'feedback';
+  game.feedback = FEEDBACK_MS;
+  checkpoint();
+  render();
+  lastClock = performance.now();
+}
+function afterFeedback() {
+  if (terminal(game)) finish();
+  else if (game.cfg.mode==='solo') beginTurn();
+  else handoff(1-game.player,'play');
+}
+
+const scoreText = row => `<span class="hit">${row.hit} HIT</span>　<span class="blow">${row.blow} BLOW</span>`;
+function orderedRows(p) {
+  const pins = new Set(p.pins);
+  return [...p.pins.map(id=>p.hist[id-1]), ...p.hist.filter(r=>!pins.has(r.id)).reverse()];
+}
+function historyHTML(p,interactive,copyEnabled=false) {
+  if (!p.hist.length) return '<p class="muted">まだ予想がありません。</p>';
+  const pins = new Set(p.pins);
+  return orderedRows(p).map(row=>{
+    const {id,timeout,guess} = row;
+    const pinned = pins.has(id);
+    const actions = interactive ? `<div class="tools">
+      ${pinned?icon('drag',`${id}回目を並べ替え（上下キーでも移動）`,`data-action="drag" data-id="${id}"`):''}
+      ${icon('pin',`${id}回目のピン留め${pinned?'を解除':''}`,`data-action="pin" data-id="${id}" aria-pressed="${pinned}"`)}
+      ${timeout?'':icon('copy',`${id}回目の予想をコピー`,`data-action="copy" data-id="${id}" ${copyEnabled?'':'disabled'}`)}</div>` : '';
+    return `<div class="row ${pinned?'pinned':''}" data-row="${id}">
+      <small>${pinned&&!interactive?'📌 ':''}${id}回目</small>${timeout?'<span class="muted">時間切れ（失敗）</span>':sequence(guess)}
+      <div class="score">${timeout?'—':scoreText(row)}</div>${actions}</div>`;
+  }).join('');
+}
+function activePlayer() { return game.players[game.player]; }
+function historyActive() {
+  return page==='game' && !resumeGate && !document.hidden && !$('screen').open && !$('help').open &&
+    !$('confirm').open && ['play','feedback'].includes(game?.phase);
+}
+function renderHistory({animate=false,focus=null}={}) {
+  cancelDrag();
+  const el = $('history'), scroll = el.scrollTop;
+  const before = animate ? new Map([...el.children].map(row=>[row.dataset.row,row.getBoundingClientRect().top])) : null;
+  $('historyTitle').textContent = game.cfg.mode==='duel' ? `プレイヤー${game.player+1}の予想履歴` : '予想の履歴';
+  el.innerHTML = historyHTML(activePlayer(),true,game.phase==='play');
+  el.scrollTop = scroll;
+  if (focus) el.querySelector(focus)?.focus({preventScroll:true});
+  if (before && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (const row of el.children) {
+      const previous = before.get(row.dataset.row);
+      const offset = previous===undefined ? 0 : previous-row.getBoundingClientRect().top;
+      if (offset) row.animate([{transform:`translateY(${offset}px)`},{transform:'none'}],{duration:170,easing:'ease-out'});
+    }
+  }
+}
+function historyClick(e) {
+  const b = e.target.closest('button[data-action]');
+  if (!b || !historyActive()) return;
+  const p = activePlayer(), id = Number(b.dataset.id);
+  if (b.dataset.action==='pin') {
+    const index = p.pins.indexOf(id);
+    if (index<0) p.pins.push(id);
+    else p.pins.splice(index,1);
+    checkpoint();
+    renderHistory({animate:true,focus:`[data-action="pin"][data-id="${id}"]`});
+  }
+  if (b.dataset.action==='copy' && game.phase==='play' && inputReady()) {
+    game.draft = p.hist[id-1].guess.slice();
+    game.selected = 0;
+    renderEditor();
+    $('slots').children[0].focus({preventScroll:true});
+    checkpoint();
+  }
+}
+function movePin(id,target) {
+  const pins = activePlayer().pins, from = pins.indexOf(id);
+  if (from===target || target<0 || target>=pins.length) return;
+  pins.splice(from,1);
+  pins.splice(target,0,id);
+  checkpoint();
+  renderHistory({animate:true,focus:`[data-action="drag"][data-id="${id}"]`});
+}
+function cancelDrag() {
+  if (!drag) return;
+  const {handle,pointer} = drag;
+  drag = null;
+  if (handle.hasPointerCapture(pointer)) handle.releasePointerCapture(pointer);
+  $('history').querySelectorAll('.dragging,.drag-target').forEach(row=>row.classList.remove('dragging','drag-target'));
+}
+function trackDrag(e) {
+  if (!drag || drag.pointer!==e.pointerId) return;
+  const el = $('history'), bounds = el.getBoundingClientRect();
+  if (e.clientY<bounds.top+28) el.scrollTop-=9;
+  if (e.clientY>bounds.bottom-28) el.scrollTop+=9;
+  const rows = [...el.querySelectorAll('.pinned')];
+  const index = rows.findIndex(row=>e.clientY<row.getBoundingClientRect().bottom);
+  drag.target = index<0 ? rows.length-1 : index;
+  rows.forEach((row,i)=>row.classList.toggle('drag-target',i===drag.target && Number(row.dataset.row)!==drag.id));
+}
+
+function marksHTML(p,interactive) {
+  return p.marks.map((v,i)=>{
+    const content = chip(i)+`<span>${MARKS[v]}</span>`;
+    const label = `${i+1}番 ${COLORS[i][0]}：${STATES[v]}`;
+    return interactive ? `<button class="mark" data-mark="${i}" data-state="${v}" aria-label="${label}" title="${label}">${content}</button>`
+      : `<span class="mark" data-state="${v}" aria-label="${label}" title="${label}">${content}</span>`;
+  }).join('');
+}
+function renderAids() {
+  const {memoEnabled,marksEnabled} = game.cfg;
+  const show = memoEnabled || marksEnabled;
+  $('deduction').classList.toggle('history-wide',!show);
+  $('memoPanel').classList.toggle('hidden',!show);
+  if (!show) return;
+  $('memoPanel').classList.toggle('marks-only',!memoEnabled);
+  $('aidTitle').textContent = memoEnabled ? 'MEMO' : '色ごとの推理マーク';
+  $('memoTools').classList.toggle('hidden',!memoEnabled);
+  $('memoControls').classList.toggle('hidden',!memoEnabled);
+  $('markControls').classList.toggle('hidden',!marksEnabled);
+  $('markLabel').classList.toggle('hidden',!memoEnabled);
+
+  if (memoEnabled) {
+    const p = activePlayer();
+    if ($('memo').value!==p.memo) $('memo').value = p.memo;
+  }
+  if (marksEnabled) renderMarks();
+  showMemoFold();
+}
+function renderMarks() {
+  const p = activePlayer();
+  $('marks').innerHTML = marksHTML(p,true);
+  $('resetMarks').disabled = p.marks.every(v=>v===0);
+}
+function showMemoFold() {
+  const folded = game.cfg.memoEnabled && activePlayer().folded;
+  $('memoBody').classList.toggle('collapsed',folded);
+  $('memoBody').inert = folded;
+  $('memoBody').setAttribute('aria-hidden',folded);
+  if (!game.cfg.memoEnabled) return;
+  $('foldMemo').setAttribute('aria-expanded',!folded);
+  setIcon($('foldMemo'),folded?'down':'up',folded?'メモを展開':'メモを折りたたむ');
+  $('wipeMemo').disabled = folded || !activePlayer().memo;
+}
+
+function openHelp(e) {
+  if ($('help').open) return;
+  advanceClock();
+  checkpointRunningGame();
+  helpOpener = e.currentTarget;
+  $('help').showModal();
+  placeNotice();
+  lastClock = null;
+  $('closeHelp').focus();
+}
+function closeHelp() {
+  const dialog = $('help');
+  if (!dialog.open || dialog.classList.contains('closing')) return;
+  const close = ()=>{
+    dialog.close();
+    dialog.classList.remove('closing');
+    placeNotice();
+    if (helpOpener?.isConnected) helpOpener.focus({preventScroll:true});
+    helpOpener = null;
+    lastClock = clockRunning()?performance.now():null;
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) close();
+  else {
+    dialog.classList.add('closing');
+    setTimeout(close,150);
+  }
+}
+function checkpointRunningGame() {
+  if (game && game.phase!=='result') checkpoint();
+}
+function ask(titleText,message,action,okText) {
+  advanceClock();
+  checkpointRunningGame();
+  const dialog = $('confirm');
+  document.body.append($('notice'));
+  dialog.innerHTML = `<h2 id="confirmTitle">${titleText}</h2><p class="muted">${message}</p>
+    <div class="actions"><button id="confirmCancel">キャンセル</button><button id="confirmOK" class="primary">${okText}</button></div>`;
+  confirmAction = action;
+  dialog.showModal();
+  placeNotice();
+  lastClock = null;
+  $('confirmCancel').focus();
+  $('confirmCancel').onclick = ()=>closeConfirm(false);
+  $('confirmOK').onclick = ()=>closeConfirm(true);
+}
+function closeConfirm(accepted) {
+  const action = confirmAction;
+  confirmAction = null;
+  $('confirm').close();
+  placeNotice();
+  lastClock = clockRunning()?performance.now():null;
+  if (accepted) action();
+}
+
+function snapshots(g) {
+  const duel = g.cfg.mode==='duel';
+  const box = (p,i)=>{
+    const name = duel ? `プレイヤー${i+1}` : '1人プレイ';
+    const answer = g.answers[duel?i:1];
+    return `<section class="snapshot"><h3>${name}</h3>
+      <p class="muted">${duel?`秘密の色（プレイヤー${2-i}が推理）`:'正解'}</p>${sequence(answer)}
+      <p class="muted">挑戦 ${p.hist.length}回 ・ ${p.solved?'正解':'未正解'}</p>
+      <div class="eyebrow">GUESS HISTORY</div><div class="history">${historyHTML(p,false)}</div>
+      ${g.cfg.marksEnabled?`<h4 class="aid-title">色ごとの推理マーク</h4><div class="marks">${marksHTML(p,false)}</div>`:''}
+      ${g.cfg.memoEnabled?`<h4 class="aid-title">MEMO</h4><p class="memo-text" data-snapshot-memo="${i}"></p>`:''}</section>`;
+  };
+  return `<div class="snapshots">${g.players.slice(0,duel?2:1).map(box).join('')}</div>`;
+}
+function mountSnapshotMemos(g) {
+  $('screen').querySelectorAll('[data-snapshot-memo]').forEach(el=>{
+    el.textContent = g.players[Number(el.dataset.snapshotMemo)].memo || 'メモなし';
+  });
+}
+function finish() {
+  if (game.phase!=='result') {
+    Object.assign(game,{phase:'result',next:null,ended:Math.max(Date.now(),game.started),
+      result:outcome(game),draft:blank(game.cfg),selected:0,remaining:0,feedback:0});
+    checkpoint();
+  }
+  archiveResult(game);
+  lastClock = null;
+  conceal();
+  const duel = game.cfg.mode==='duel', won = game.result==='clear';
+  screen(heading(duel?'MATCH RESULT':won?'CODE CRACKED':'GAME OVER',
+    duel?OUTCOMES[game.result]:won?'CLEAR ✦':'FAILED')+
+    `<p class="muted">${summary(game.cfg)}<br>${aidSummary(game.cfg)}<br>挑戦 ${attemptLabel(game)} ・ 経過 ${formatTime(game.elapsed)}</p>`+
+    snapshots(game)+
+    `<div class="actions"><button class="primary" id="again">${game.cfg.length>game.cfg.colors?`答えを${game.cfg.colors}個にしてもう一度`:'同じ設定でもう一度'}</button>
+    <button id="change">設定を変更して遊ぶ</button><button id="back">タイトルへ戻る</button></div>`,true);
+  mountSnapshotMemos(game);
+  $('again').onclick = ()=>requestStart(game.cfg);
+  $('change').onclick = title;
+  $('back').onclick = title;
+}
+
+const FILTERS = [
+  ['mode','プレイモード',Object.entries(MODES),g=>g.cfg.mode],
+  ['level','難易度',LEVELS,g=>difficulty(g.cfg)],
+  ['length','答えの個数',COLOR_COUNTS,g=>g.cfg.length],
+  ['colors','使用色数',COLOR_COUNTS,g=>g.cfg.colors],
+  ['answerRepeat','正解の重複',REPEATS,g=>+g.cfg.answerRepeat],
+  ['guessRepeat','予想の重複',REPEATS,g=>+g.cfg.guessRepeat],
+  ['outcome','勝敗・クリア結果',Object.entries(OUTCOMES),g=>g.result],
+  ['memo','メモ',TOGGLES,g=>+g.cfg.memoEnabled],
+  ['marks','推理マーク',TOGGLES,g=>+g.cfg.marksEnabled]
+];
+const filters = {};
+const dateFormat = new Intl.DateTimeFormat('ja-JP',{dateStyle:'medium',timeStyle:'short'});
+const playedAt = g => dateFormat.format(g.started);
+function statsHTML(games) {
+  const solo = games.filter(g=>g.cfg.mode==='solo'), duel = games.filter(g=>g.cfg.mode==='duel');
+  const cleared = solo.filter(g=>g.result==='clear');
+  const mean = (list,metric,format) => list.length ? format(list.reduce((sum,g)=>sum+metric(g),0)/list.length) : '—';
+  const min = (list,metric,format) => list.length ? format(list.reduce((best,g)=>Math.min(best,metric(g)),Infinity)) : '—';
+  const rounds = g=>g.players[0].hist.length;
+  const elapsed = g=>g.elapsed;
+  const count = n=>n.toFixed(1)+'回';
+  const group = (titleText,items)=>`<h3>${titleText}</h3><div class="stat-group">${items.map(([k,v])=>`<div><small>${k}</small><span>${v}</span></div>`).join('')}</div>`;
+  return group('1人プレイ',[
+    ['総プレイ回数',solo.length],['クリア回数',cleared.length],['失敗回数',solo.length-cleared.length],
+    ['クリア率',solo.length?(100*cleared.length/solo.length).toFixed(1)+'%':'—'],
+    ['平均挑戦回数',mean(solo,rounds,count)],['平均クリア時間',mean(cleared,elapsed,formatTime)],
+    ['最少挑戦回数',min(cleared,rounds,n=>n+'回')],['最短クリア時間',min(cleared,elapsed,formatTime)]
+  ])+group('対戦プレイ',[
+    ['総対戦回数',duel.length],['プレイヤー1の勝利',duel.filter(g=>g.result==='p1').length],
+    ['プレイヤー2の勝利',duel.filter(g=>g.result==='p2').length],['引き分け',duel.filter(g=>g.result==='draw').length],
+    ['平均挑戦回数 / 1人',mean(duel,g=>(rounds(g)+g.players[1].hist.length)/2,count)],
+    ['平均対戦時間',mean(duel,elapsed,formatTime)]
+  ]);
+}
+function showRecords() {
+  page = 'records';
+  screen(heading('PLAY RECORDS','戦績',icon('close','タイトルへ戻る','id="recordsClose"'))+
+    `<div class="actions"><button id="export">JSONを書き出す</button><button id="import">JSONを読み込む</button>
+    <button id="deleteAll">${svg('trash')}全件削除</button><input class="hidden" id="backupFile" type="file" accept=".json,application/json"></div>
+    <p id="recordStatus" aria-live="polite" class="muted"></p>
+    <div class="settings">${FILTERS.map(([id,label,values])=>selectHTML('filter-'+id,label,[['','すべて'],...values],'')).join('')}</div>
+    <div id="recordStats"></div><h3>過去のゲーム</h3><div id="recordList" class="record-list"></div>`,true);
+  $('recordsClose').onclick = title;
+  $('export').onclick = exportRecords;
+  $('import').onclick = ()=>$('backupFile').click();
+  $('backupFile').onchange = importRecords;
+  $('deleteAll').onclick = ()=>ask('戦績をすべて削除しますか？',`${records.length}件の戦績を削除します。`,()=>{
+    if (saveRecords([])) renderRecords();
+  },'すべて削除');
+  for (const [id] of FILTERS) {
+    const el = $('filter-'+id);
+    el.value = filters[id] || '';
+    el.onchange = ()=>{filters[id]=el.value;renderRecords();};
+  }
+  $('recordList').onclick = e=>{
+    const b = e.target.closest('button[data-record]');
+    if (!b) return;
+    const g = records.find(r=>r.id===b.dataset.record);
+    if (!g) return;
+    if (b.dataset.delete) ask('この戦績を削除しますか？',`${playedAt(g)}の${modeName(g.cfg)}を削除します。`,()=>{
+      if (saveRecords(records.filter(r=>r.id!==g.id))) renderRecords();
+    },'削除');
+    else showRecord(g);
+  };
+  renderRecords();
+}
+function renderRecords() {
+  const games = records.filter(g=>FILTERS.every(([id,,,field])=>!filters[id] || String(field(g))===filters[id]));
+  games.sort((a,b)=>b.started-a.started || b.ended-a.ended);
+  $('deleteAll').disabled = !records.length;
+  $('export').disabled = !archiveReadable;
+  $('recordStats').innerHTML = statsHTML(games);
+  $('recordList').innerHTML = games.length ? games.map(g=>`<article class="record">
+    <button class="record-open" data-record="${g.id}"><b>${playedAt(g)} ・ ${modeName(g.cfg)} ・ ${OUTCOMES[g.result]}</b>
+    <small>${difficulty(g.cfg)} ・ ${summary(g.cfg)}<br>${aidSummary(g.cfg)}<br>挑戦 ${attemptLabel(g)} ・ 経過 ${formatTime(g.elapsed)}</small></button>
+    ${icon('trash','この戦績を削除',`data-delete="true" data-record="${g.id}"`)}</article>`).join('')
+    : '<p class="muted">表示できる戦績がありません。</p>';
+}
+function showRecord(g) {
+  page = 'record';
+  screen(heading('PLAY RECORD','ゲーム詳細',icon('close','戦績一覧へ戻る','id="recordBack"'))+
+    `<p>${playedAt(g)} ・ ${modeName(g.cfg)} ・ ${OUTCOMES[g.result]}</p>
+    <p class="muted">${difficulty(g.cfg)} ・ ${summary(g.cfg)}<br>${aidSummary(g.cfg)}<br>挑戦 ${attemptLabel(g)} ・ 経過 ${formatTime(g.elapsed)}</p>`+snapshots(g),true);
+  mountSnapshotMemos(g);
+  $('recordBack').onclick = showRecords;
+}
+function exportRecords() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({version:VERSION,games:records},null,2)],{type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'chroma-records.json';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+async function importRecords(e) {
+  const input = e.currentTarget, file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  const status = $('recordStatus');
+  let games;
+  try {
+    games = decodeRecords(JSON.parse(await file.text()));
+    if (!games) throw new Error('Invalid CHROMA archive');
+  } catch {
+    if (status.isConnected) status.textContent = '戦績を読み込めませんでした。ファイルの形式と内容を確認してください。';
+    else notify('戦績の読み込みに失敗しました。');
+    return;
+  }
+  const ids = new Set(records.map(g=>g.id));
+  const incoming = games.filter(g=>!ids.has(g.id));
+  if (incoming.length && !saveRecords([...records,...incoming])) return;
+  if (page==='records') {
+    renderRecords();
+    $('recordStatus').textContent = `${incoming.length}件を追加しました（登録済み ${games.length-incoming.length}件）。`;
+  }
+}
+
+$('help').innerHTML = `<div class="dialog-heading"><div><div class="eyebrow">HOW TO PLAY</div><h2 id="helpTitle">手がかりは2つ。</h2></div>
+  ${icon('close','ルール説明を閉じる','id="closeHelp"')}</div>
+  <p><b class="hit">HIT</b><br><span class="muted">色も位置も一致。</span></p>
+  <p><b class="blow">BLOW</b><br><span class="muted">色は一致、位置が違う。</span></p>
+  <p class="muted">駒の番号は色の目印です。予想欄の丸をクリックすると、その位置を編集できます。</p>
+  <h3>判定例</h3><div class="help-example"><span>正解</span>${sequence([0,1,2,3])}
+  <span>予想</span>${sequence([0,0,1,4])}<div class="score">${scoreText(judge([0,1,2,3],[0,0,1,4]))}</div></div>
+  <p class="muted">左端の赤がHIT。青は色だけが一致するのでBLOW。赤の2個目に対応する赤は正解に残っていません。</p>
+  <h3>キーボード操作</h3>
+  <p class="muted">数字キーで入力できる色は1〜10番です。11〜15番はパレットをクリックまたはタップして入力します。</p>
+  <table class="shortcuts"><thead><tr><th>キー</th><th>動作</th></tr></thead><tbody>
+  <tr><td>← / →</td><td>選択枠を移動（両端でループ）</td></tr>
+  <tr><td>1〜9</td><td>対応する番号の色を入力</td></tr>
+  <tr><td>0</td><td>10番の色を入力（使用色数が10以上の場合）</td></tr>
+  <tr><td>Backspace</td><td>選択中の色を消去</td></tr>
+  <tr><td>Escape</td><td>すべての枠をクリア</td></tr>
+  <tr><td>Enter</td><td>予想または秘密の色を確定</td></tr>
+  </tbody></table>`;
+
+$('exit').onclick = title;
+$('helpGame').onclick = openHelp;
+$('closeHelp').onclick = closeHelp;
+$('help').addEventListener('cancel',e=>{e.preventDefault();closeHelp();});
+let backdropDown = false;
+$('help').addEventListener('pointerdown',e=>{
+  const r = $('help').getBoundingClientRect();
+  backdropDown = e.target===$('help') && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom);
+});
+$('help').addEventListener('click',e=>{
+  if (backdropDown && e.target===$('help')) {
+    const r = $('help').getBoundingClientRect();
+    if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) closeHelp();
+  }
+  backdropDown = false;
+});
+$('confirm').addEventListener('cancel',e=>{e.preventDefault();closeConfirm(false);});
+$('screen').addEventListener('cancel',e=>{
+  e.preventDefault();
+  if (page==='record') showRecords();
+  else if (page==='records') title();
+});
+$('submit').onclick = submit;
+$('remove').onclick = ()=>erase(false);
+$('clear').onclick = ()=>erase(true);
+$('slots').onclick = e=>{
+  const b = e.target.closest('[data-slot]');
+  if (b) selectSlot(Number(b.dataset.slot));
+};
+$('palette').onclick = e=>{
+  const b = e.target.closest('[data-color]');
+  if (b) add(Number(b.dataset.color));
+};
+
+$('history').onclick = historyClick;
+$('history').addEventListener('pointerdown',e=>{
+  const handle = e.target.closest('[data-action="drag"]');
+  if (!handle || !historyActive() || drag || e.button!==0 || activePlayer().pins.length<2) return;
+  const id = Number(handle.dataset.id);
+  drag = {id,handle,pointer:e.pointerId,target:activePlayer().pins.indexOf(id)};
+  handle.setPointerCapture(e.pointerId);
+  handle.closest('.row').classList.add('dragging');
+});
+$('history').addEventListener('pointermove',trackDrag);
+$('history').addEventListener('pointerup',e=>{
+  if (!drag || e.pointerId!==drag.pointer) return;
+  const {id,target} = drag;
+  cancelDrag();
+  if (historyActive()) movePin(id,target);
+});
+for (const type of ['pointercancel','lostpointercapture']) {
+  $('history').addEventListener(type,e=>{if (drag?.pointer===e.pointerId) cancelDrag();});
+}
+$('history').addEventListener('keydown',e=>{
+  if (e.altKey || e.ctrlKey || e.metaKey || !['ArrowUp','ArrowDown'].includes(e.key) || !historyActive()) return;
+  const handle = e.target.closest('[data-action="drag"]');
+  if (!handle) return;
+  e.preventDefault();
+  const id = Number(handle.dataset.id);
+  movePin(id,activePlayer().pins.indexOf(id)+(e.key==='ArrowUp'?-1:1));
+});
+function memoActive() {
+  return historyActive() && game.cfg.memoEnabled && !activePlayer().folded;
+}
+function marksActive() {
+  return historyActive() && game.cfg.marksEnabled && !activePlayer().folded;
+}
+$('memoSize').onchange = ()=>{
+  if (memoActive()) $('memo').style.height = Number($('memoSize').value)+'px';
+};
+$('memo').addEventListener('input',()=>{
+  if (!memoActive()) return;
+  const p = activePlayer();
+  p.memo = $('memo').value;
+  $('wipeMemo').disabled = !p.memo;
+  clearTimeout(memoSave);
+  memoSave = setTimeout(checkpoint,250);
+});
+$('foldMemo').onclick = ()=>{
+  if (!historyActive() || !game.cfg.memoEnabled) return;
+  activePlayer().folded = !activePlayer().folded;
+  showMemoFold();
+  checkpoint();
+};
+$('wipeMemo').onclick = ()=>{
+  if (!memoActive() || !activePlayer().memo) return;
+  const p = activePlayer();
+  ask('メモを全消去しますか？','現在のプレイヤーのメモを消去します。',()=>{
+    if (!memoActive() || activePlayer()!==p) return;
+    p.memo = '';
+    $('memo').value = '';
+    $('wipeMemo').disabled = true;
+    checkpoint();
+  },'消去');
+};
+$('resetMarks').onclick = ()=>{
+  if (!marksActive()) return;
+  activePlayer().marks.fill(0);
+  renderMarks();
+  checkpoint();
+};
+$('marks').onclick = e=>{
+  const b = e.target.closest('[data-mark]');
+  if (!b || !marksActive()) return;
+  const i = Number(b.dataset.mark), p = activePlayer();
+  if (!int(i,0,p.marks.length-1)) return;
+  const v = (p.marks[i]+1)%3;
+  p.marks[i] = v;
+  b.dataset.state = v;
+  b.lastElementChild.textContent = MARKS[v];
+  const label = `${i+1}番 ${COLORS[i][0]}：${STATES[v]}`;
+  b.title = label;
+  b.setAttribute('aria-label',label);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) b.animate([{scale:'.9'},{scale:'1'}],150);
+  $('resetMarks').disabled = p.marks.every(n=>n===0);
+  checkpoint();
+};
+
+document.addEventListener('compositionstart',()=>{composition=true;});
+document.addEventListener('compositionend',()=>{composition=false;});
+document.addEventListener('keydown',e=>{
+  if (e.defaultPrevented || composition || e.isComposing || e.keyCode===229 || e.ctrlKey || e.metaKey || e.altKey ||
+      e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
+  if (page==='game' && e.key==='Enter' && e.repeat && !$('help').open && !$('confirm').open && game?.phase!=='result') {
+    e.preventDefault();
+    return;
+  }
+  if (!editable()) return;
+  if (e.key==='Enter' && e.target.closest?.('button:not(.slot):not(.colorbtn):not(#submit),a,summary')) return;
+  if (/^[0-9]$/.test(e.key)) {
+    const c = e.key==='0'?9:Number(e.key)-1;
+    if (c>=game.cfg.colors) return;
+    e.preventDefault();
+    add(c);
+    return;
+  }
+  const actions = {
+    ArrowLeft:()=>selectSlot(game.selected-1), ArrowRight:()=>selectSlot(game.selected+1),
+    Backspace:()=>erase(false),Escape:()=>erase(true),Enter:submit
+  };
+  if (!Object.prototype.hasOwnProperty.call(actions,e.key)) return;
+  e.preventDefault();
+  actions[e.key]();
+});
+document.addEventListener('visibilitychange',()=>{
+  if (document.hidden) pausePage();
+  else lastClock = clockRunning()?performance.now():null;
+});
+document.addEventListener('freeze',()=>{frozen=true;pausePage();});
+document.addEventListener('resume',()=>{frozen=false;lastClock=clockRunning()?performance.now():null;});
+window.addEventListener('pagehide',()=>{pageAway=true;pausePage();});
+window.addEventListener('pageshow',()=>{pageAway=false;lastClock=clockRunning()?performance.now():null;});
+setInterval(()=>{
+  advanceClock();
+  if (game?.phase==='play' && clockRunning() && performance.now()-lastCheckpoint>=CHECKPOINT_MS) checkpoint();
+},100);
+
+setIcon($('helpGame'),'help','ルール説明');
+setIcon($('wipeMemo'),'trash','メモを全消去');
+setIcon($('resetMarks'),'reset','推理マークをリセット');
+load();
+title();
+</script>
+</body>
+</html>
