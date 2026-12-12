@@ -17,8 +17,8 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23080b19'/%3E%3Cpath d='M3 4h3v3H3zm3 0h3v3H6zm3 0h3v3H9zM6 7h3v3H6z' fill='%23c985ff'/%3E%3Cpath d='M3 12h10v1H3z' fill='%2347e5f2'/%3E%3C/svg%3E"
     />
     <title>NEON FALL / 2</title>
-    <script type="module" crossorigin src="./assets/index-psA_Vn8G.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D6vwYRQj.css">
+    <script type="module" crossorigin src="./assets/index-CqJyzX2F.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CWmjZoE9.css">
   </head>
   <body>
     <header>
@@ -31,84 +31,42 @@
       保存が利用できません。記録・設定はこのタブ内のみ保持されます。
     </div>
     <main>
-      <section id="bigbang" class="screen" hidden>
-        <button class="back quiet" data-page="modes">← モード選択</button>
-        <div class="eyebrow">CHAIN THE PUZZLES</div>
-        <h2>BIG BANG</h2>
-        <p class="info">
-          10ステージをシャッフル。専用ミノが繰り返し出現し、1ライン以上消す限り同じ盤面を継続。消せなかったときだけ次ステージへ進みます。HOLD禁止。
-        </p>
-        <div id="bigbangCards" class="cards"></div>
-        <p class="info" id="bigbangCatalog"></p>
-        <ol id="bigbangStageList" class="info"></ol>
-        <h3>BIG BANG RECORDS</h3>
-        <label
-          >記録の形式
-          <select id="bigbangRecordFormat"></select
-        ></label>
-        <p class="info" id="bigbangBest"></p>
-        <div id="bigbangHistory"></div>
-        <p class="info">
-          BIG BANGの記録は端末内に別保存します。従来の履歴JSONには含まれません。
-        </p>
-      </section>
       <section id="chaos" class="screen" hidden>
         <button class="back quiet" data-page="modes">← モード選択</button>
         <div class="eyebrow">ANOMALIES RISING</div>
         <h2>CHAOS</h2>
         <p class="info">
-          標準7種に、1〜13マスの異形46種が混ざるエンドレス。7グループを1巡ずつ出し、異形の割合は開始前に選べます。異変レベルが高いほど大きい異形が出ます。ゲームオーバーまで続きます。回転は左右と180°。異形を回転させて動けない位置で消すと得点に倍率、全消しで+3000。
+          標準7種に、1〜13マスの異形46種が混ざるエンドレス。7グループを1巡ずつ出し、異形の割合は開始前に選べます。異変レベルが高いほど大きい異形が出ます。ゲームオーバーまで続きます。回転は左右と180°。どのミノも回転させて動けない位置で消すとスピン（標準×1.5、異形は大きいほど高く最大×2.7）、全消しで+3000。
         </p>
         <div class="chaos-setup">
           <fieldset class="chaos-block">
             <legend>速度</legend>
-            <label
-              >開始レベル
-              <select id="chaosStartSpeed"></select
-            ></label>
-            <p class="chaos-hint" id="chaosSpeedInfo"></p>
-            <label class="chaos-toggle"
-              ><input type="checkbox" id="chaosSpeedRise" />
-              <span>上昇する（10ラインごとに+1）</span></label
+            <label class="chaos-field-label" for="chaosStartSpeed"
+              >開始レベル</label
             >
+            <div class="chaos-field" data-chaos="startSpeed"></div>
+            <p class="chaos-hint" id="chaosSpeedInfo"></p>
+            <div data-chaos="speedRise"></div>
           </fieldset>
           <fieldset class="chaos-block">
             <legend>異変</legend>
-            <label
-              >開始レベル
-              <select id="chaosStartChaos"></select
-            ></label>
-            <p class="chaos-hint" id="chaosLevelInfo"></p>
-            <label class="chaos-toggle"
-              ><input type="checkbox" id="chaosChaosRise" />
-              <span>上昇する（15ラインごとに+1）</span></label
+            <label class="chaos-field-label" for="chaosStartChaos"
+              >開始レベル</label
             >
+            <div class="chaos-field" data-chaos="startChaos"></div>
+            <p class="chaos-hint" id="chaosLevelInfo"></p>
+            <div data-chaos="chaosRise"></div>
           </fieldset>
           <fieldset class="chaos-block">
             <legend>異形の割合</legend>
-            <label
-              >割合
-              <select id="chaosVariantRate"></select
-            ></label>
+            <label class="chaos-field-label" for="chaosVariantRate">割合</label>
+            <div class="chaos-field" data-chaos="variantRate"></div>
             <p class="chaos-hint" id="chaosRateInfo"></p>
-            <label class="chaos-toggle"
-              ><input type="checkbox" id="chaosRateRise" />
-              <span>割合が異変レベルで変化する</span></label
-            >
+            <div data-chaos="rateRise"></div>
           </fieldset>
           <fieldset class="chaos-block">
             <legend>オプション</legend>
-            <label class="chaos-toggle"
-              ><input
-                type="checkbox"
-                id="chaosEqualRates"
-                aria-describedby="chaosEqualHelp"
-              />
-              <span>異形の種類を均等に選ぶ</span></label
-            >
-            <p class="chaos-hint" id="chaosEqualHelp">
-              異形が出る確率（割合）は変えず、出る異形の種類だけをグループ内で均等に選ぶため、レベル1から大きい異形も出ます。チェックなしでは、小さい異形から順に出始めます。
-            </p>
+            <div data-chaos="equalRates"></div>
           </fieldset>
         </div>
         <div class="chaos-start">
@@ -134,13 +92,21 @@
           50階をソロ攻略。5階クリアで次区間が解放。中断・失敗・再読み込み後は、解放済みチェックポイントから空盤面で再開します。通常フロアは盤面・HOLD・NEXTを継続。ボス/PC専用盤面の間は通常盤面を退避し、次の通常フロアで復元します。
         </p>
         <div class="tower-select">
-          <label
-            >難易度
-            <select id="towerDifficulty"></select></label
-          ><label
-            >開始地点
-            <select id="towerCheckpoint"></select></label
-          ><button id="towerStart" class="primary">スタート →</button>
+          <div class="tower-field">
+            <span class="tower-field-label" id="towerDifficultyLabel"
+              >難易度</span
+            >
+            <div id="towerDifficultyHost"></div>
+          </div>
+          <div class="tower-field">
+            <span class="tower-field-label" id="towerCheckpointLabel"
+              >開始地点</span
+            ><small class="tower-field-desc" id="towerCheckpointDesc"
+              >5階ごとのチェックポイント。どの階も空盤面から始まります</small
+            >
+            <div id="towerCheckpointHost"></div>
+          </div>
+          <button id="towerStart" class="primary">スタート →</button>
         </div>
         <p id="towerRecords" class="info"></p>
         <button class="quiet" id="towerAllRecords">
@@ -238,14 +204,7 @@
           操作・音・表示の設定は変更するとすぐ保存されます。重力などのゲームルールはCUSTOM画面で設定します。
         </p>
         <div id="basicSettings" role="tabpanel" aria-labelledby="basicTab">
-          <div class="setting">
-            <label for="controlPreset">操作プリセット</label
-            ><select id="controlPreset">
-              <option value="default">DEFAULT</option>
-              <option value="wasd">WASD</option>
-              <option value="custom">CUSTOM（いまの割り当て）</option>
-            </select>
-          </div>
+          <div id="controlPresetRow"></div>
           <div id="keySettings"></div>
           <p id="keyNotice" class="info" role="status"></p>
           <button id="cancelBinding" hidden>キャンセル</button>
@@ -311,6 +270,20 @@
             </table>
           </div>
           <p class="info" data-count="reference" role="status"></p>
+          <div data-legacy="reference" hidden>
+            <h3>旧ルール</h3>
+            <p class="info" data-legacy-note></p>
+            <div class="records" data-best="legacy-reference"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr data-head></tr>
+                </thead>
+                <tbody data-history="legacy-reference"></tbody>
+              </table>
+            </div>
+            <p class="info" data-count="legacy-reference" role="status"></p>
+          </div>
         </div>
         <div id="recTower" role="tabpanel" aria-labelledby="recTabTower" hidden>
           <div class="table-wrap">
@@ -379,10 +352,34 @@
             </table>
           </div>
           <p class="info" id="chaosRecordCount" role="status"></p>
-          <div id="chaosLegacy" hidden>
-            <h3>旧ルール</h3>
+          <div id="chaosLegacy2" hidden>
+            <h3>旧ルール（12-08版）</h3>
             <p class="info">
-              2026-12-08 より前の記録（異形の割合の設定・回転消し・全消しボーナスがなかったころ）。得点の計算が違うため、今の記録とは比べず、分けて残しています。
+              2026-12-08〜2026-12-11
+              の記録（回転消しの倍率が異形だけ・1.1〜1.6倍だったころ）。得点の計算が違うため、今の記録とは比べず、分けて残しています。
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>開始設定</th>
+                    <th>スコア</th>
+                    <th>ライン</th>
+                    <th>到達レベル</th>
+                    <th>時間</th>
+                    <th>日時</th>
+                  </tr>
+                </thead>
+                <tbody id="chaosLegacy2Rows"></tbody>
+              </table>
+            </div>
+            <p class="info" id="chaosLegacy2Count" role="status"></p>
+          </div>
+          <div id="chaosLegacy" hidden>
+            <h3>旧ルール（12-04版）</h3>
+            <p class="info">
+              2026-12-08
+              より前の記録（異形の割合の設定・回転消し・全消しボーナスがなかったころ）。得点の計算が違うため、今の記録とは比べず、分けて残しています。
             </p>
             <div class="table-wrap">
               <table>
@@ -419,6 +416,20 @@
             </table>
           </div>
           <p class="info" data-count="custom" role="status"></p>
+          <div data-legacy="custom" hidden>
+            <h3>旧ルール</h3>
+            <p class="info" data-legacy-note></p>
+            <div class="records" data-best="legacy-custom"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr data-head></tr>
+                </thead>
+                <tbody data-history="legacy-custom"></tbody>
+              </table>
+            </div>
+            <p class="info" data-count="legacy-custom" role="status"></p>
+          </div>
         </div>
         <h3>BACKUP</h3>
         <div class="toolbar">
@@ -467,7 +478,8 @@
           <dd>
             TetrisとT-Spin系消去を続けるとB2B。連続消去でCombo、全消しでPerfect
             Clear。通常100/300/500/800×Level、T-Spin 400/800/1200/1600、Mini
-            100/200/400。PC 800/1200/1800/2000を加算。Lock
+            100/200/400。PC
+            800/1200/1800/2000を加算。T-Spinは最後の操作が回転のときだけ（空中で回してからハードドロップで落とすと回転扱いになりません）。ENDLESSの得点倍率はLv31が上限。HOLDしたミノのソフトドロップ点は取り消し。Lock
             500ms（EndlessはLv6以降段階的に短縮）・最大15リセット、ARE
             120ms・追加ライン消去待機0ms。これらは公式未確認の暫定値です。
           </dd>
@@ -479,10 +491,6 @@
         </dl>
       </section>
       <section id="game" hidden>
-        <div id="bigbangHud" class="tower-hud" hidden>
-          <strong id="bigbangStatus"></strong><span id="bigbangProgress"></span>
-          <small id="bigbangPieces"></small>
-        </div>
         <div id="towerHud" class="tower-hud" hidden>
           <strong id="towerFloor"></strong><span id="towerMission"></span>
           <div id="towerProgress" role="status"></div>
@@ -498,8 +506,13 @@
               ><canvas id="hold" class="mini" aria-label="HOLDミノ"></canvas>
             </button>
             <div class="panel">
-              <div class="stat">
+              <div class="stat score-stat">
                 <span>SCORE</span><strong class="accent" id="score">0</strong>
+                <div
+                  id="scorePopup"
+                  class="score-popup"
+                  aria-hidden="true"
+                ></div>
               </div>
               <div class="stat">
                 <span>TIME</span><strong class="time" id="time">0:00</strong>
